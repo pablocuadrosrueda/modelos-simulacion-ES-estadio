@@ -7,7 +7,7 @@ diciembre de 2026; defensa: 14 o 17 de diciembre.
 
 | Elemento | Dónde | Notas |
 |---|---|---|
-| Memoria de la Parte 2 (PDF) | `docs/memoria_parte2/Memoria_Parte2.pdf` | 26 páginas. Compilada desde la fuente LaTeX |
+| Memoria de la Parte 2 (PDF) | `docs/memoria_parte2/Memoria_Parte2.pdf` | 28 páginas. Compilada desde la fuente LaTeX |
 | Fuente de la memoria | `docs/memoria_parte2/latex/` | `main.tex` y un `.tex` por sección. Las figuras se leen de `results/figures` |
 | Memoria de la Parte 1 | `docs/Memoria_San_Mames-2.pdf` | Sin cambios, por decisión del grupo: los cambios respecto a la especificación y su motivo se documentan en la sección 3 de la Parte 2 |
 | Código del modelo | `src/sanmames/`, `configs/`, `scripts/` | Python 3 + SimPy. Instrucciones en `README.md` |
@@ -20,7 +20,8 @@ diciembre de 2026; defensa: 14 o 17 de diciembre.
 
 ## Cómo compilar la memoria
 
-Requiere TeX Live con XeLaTeX y la fuente Inter (incluida en TeX Live 2026).
+Requiere XeLaTeX y la fuente Inter: TeX Live 2026 o MiKTeX (que descarga los
+paquetes que faltan la primera vez).
 
 ```bash
 cd docs/memoria_parte2/latex
@@ -28,8 +29,8 @@ latexmk -xelatex -outdir=build main.tex     # genera build/main.pdf
 cp build/main.pdf ../Memoria_Parte2.pdf     # actualizar el PDF que se entrega
 ```
 
-Comprobado el 2026-11-25 con TeX Live 2026: sin errores, sin cajas desbordadas
-y sin referencias rotas.
+Comprobado el 2026-11-25 con TeX Live 2026 y el 2026-12-10 con MiKTeX 24.1 (28
+páginas): sin errores, sin cajas desbordadas y sin referencias rotas.
 
 ## Cómo reproducir los datos
 
