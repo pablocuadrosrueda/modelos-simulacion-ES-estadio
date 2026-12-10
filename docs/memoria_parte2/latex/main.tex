@@ -74,8 +74,12 @@
 \renewcommand{\cellalign}{tl}
 \renewcommand{\theadfont}{\normalsize}
 \usepackage{xurl}
-\usepackage[hidelinks]{hyperref}
+% Enlaces clicables: las direcciones web en azul; los enlaces internos (índice,
+% tablas, figuras y apartados) en negro, para no colorear el texto.
+\usepackage{hyperref}
 \hypersetup{
+  colorlinks=true, urlcolor=blue, linkcolor=black, citecolor=black,
+  filecolor=black, menucolor=black, runcolor=black,
   pdftitle={Simulación del control de accesos, salida y gestión de incidencias en un estadio de fútbol. Parte 2},
   pdfauthor={Pablo Cuadros Rueda; Pablo Pérez Molina; José María Chamorro Bueno}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
