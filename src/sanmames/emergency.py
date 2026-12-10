@@ -1,25 +1,11 @@
-"""Fase D · Evacuación de emergencia (E7, E8).
+"""Fase D · Evacuación de emergencia (E7, E8; memoria §3.1).
 
-Responsable: B.
-
-Memoria §3.1 Fase D:
-
-* en ``emergency.alarm_min`` (t = +40) suena la alarma (E7): se cierran los
-  accesos; quien siga en una cola exterior abandona (``abandoned = True``) y no
-  cuenta en la evacuación;
-* la anchura de las salidas se multiplica por ``exit_width_factor`` (x1,3);
-* cada espectador dentro espera su reacción Triangular(30, 60, 120) s (flujo
-  ``"reaction"``) y camina a ``speed_factor`` (x1,2) veces su velocidad hasta
-  la salida de su macrozona con menos cola;
-* con ``blocked_exit`` una salida de ``blocked_exit_zone`` queda inutilizada;
-* al cruzar la salida registra ``t_safe``; el último marca E8.
-
-Reparto con el runner (D28): ``alarm_process`` cambia el estado (fase, puertas,
-salidas, tiempos de reacción) e interrumpe con ``Process.interrupt`` los
-procesos de los espectadores que recibe en ``journeys``. El proceso de cada
-espectador (runner, T4.3) captura ``simpy.Interrupt`` y continúa con
-``yield from evacuation_process(sp, ctx)``, que decide qué le toca según dónde
-estaba al sonar la alarma (:func:`status_at_alarm`).
+En ``emergency.alarm_min`` suena la alarma (E7): se cierran los accesos, quien sigue en
+una cola exterior abandona y las salidas se ensanchan por ``exit_width_factor``. Quien
+está dentro espera su reacción Triangular(30, 60, 120) s, camina a ``speed_factor``
+veces su velocidad hasta la salida de su macrozona con menos cola y registra ``t_safe``
+al cruzarla (el último marca E8). ``alarm_process`` interrumpe a los espectadores, que
+continúan con :func:`evacuation_process`.
 """
 
 from __future__ import annotations
@@ -38,7 +24,7 @@ if TYPE_CHECKING:
     from .runner import SimContext
 
 BLOCKED_EXIT_ID = 1
-"""Salida que se inutiliza en ``blocked_exit_zone`` con ``blocked_exit`` (D28)."""
+"""Salida que se inutiliza en ``blocked_exit_zone`` con ``blocked_exit``."""
 
 NOT_ARRIVED = "not_arrived"
 OUTSIDE_QUEUE = "outside_queue"
@@ -47,14 +33,11 @@ ALREADY_OUT = "already_out"
 
 
 def status_at_alarm(spectator: Spectator, t_alarm_min: float) -> str:
-    """Dónde está el espectador al sonar la alarma (D14, D28).
+    """Dónde está el espectador al sonar la alarma.
 
-    * ``NOT_ARRIVED``: aún no ha llegado; ya no llega y no cuenta.
-    * ``OUTSIDE_QUEUE``: ha llegado pero no ha terminado el control (en cola,
-      esperando reapertura o pasando el torno): abandona.
-    * ``INSIDE``: ha pasado el torno (caminando, en el vomitorio, en un
-      conflicto o sentado): evacúa.
-    * ``ALREADY_OUT``: ya salió por la salida ordinaria.
+    ``NOT_ARRIVED``: no ha llegado, ya no llega y no cuenta. ``OUTSIDE_QUEUE``: no ha
+    terminado el control y abandona. ``INSIDE``: ha pasado el torno y evacúa.
+    ``ALREADY_OUT``: ya salió por la salida ordinaria.
     """
     if not math.isnan(spectator.t_exit):
         return ALREADY_OUT
@@ -70,20 +53,10 @@ def alarm_process(
 ) -> Generator[Any, Any, None]:
     """Proceso SimPy que en ``alarm_min`` dispara la evacuación (E7).
 
-    Si ``emergency.enabled`` es falso no hace nada. Si no, en ``alarm_min``:
-
-    1. pone ``ctx.phase = "evacuation"`` y cierra todas las puertas de acceso;
-    2. sortea los ``n_spectators`` tiempos de reacción del flujo ``"reaction"``
-       (``ExitResources.reaction_s``, por ``id``; números comunes, D28);
-    3. ensancha las salidas: ``pass_time_s`` pasa a corresponder a una anchura
-       ``exit_width_m * exit_width_factor``;
-    4. con ``blocked_exit``, inutiliza la salida ``BLOCKED_EXIT_ID`` de
-       ``blocked_exit_zone``;
-    5. interrumpe los procesos vivos de ``journeys`` (``journeys[i]`` es el del
-       espectador ``id == i``), que continúan con :func:`evacuation_process`.
-
-    Raises:
-        ValueError: si ``alarm_min`` ya ha pasado al lanzar el proceso.
+    Si está activa: pasa a la fase de evacuación, cierra las puertas, sortea un tiempo
+    de reacción por espectador (números comunes), ensancha las salidas, inutiliza la
+    bloqueada si procede e interrumpe los procesos vivos de ``journeys``. Lanza
+    ``ValueError`` si ``alarm_min`` ya ha pasado.
     """
     em = ctx.config.emergency
     if not em.enabled:
@@ -117,15 +90,9 @@ def alarm_process(
 def evacuation_process(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, None]:
     """Proceso SimPy de evacuación de un espectador (reacción -> marcha -> salida).
 
-    Se llama después de la alarma, normalmente desde el ``except
-    simpy.Interrupt`` del proceso del espectador. Según :func:`status_at_alarm`:
-
-    * fuera en cola: ``abandoned = True`` y termina;
-    * no había llegado o ya había salido: no hace nada;
-    * dentro: espera su reacción, recorre ``distance_m`` completa (D14) a
-      ``speed_mps * speed_factor``, elige la salida no bloqueada con menos cola,
-      hace cola y la atraviesa con el paso de evacuación (E8).
-
+    Según :func:`status_at_alarm`, quien está fuera en cola abandona y quien está dentro
+    espera su reacción, recorre la distancia completa ``distance_m`` esté donde esté, a
+    ``speed_mps * speed_factor``, y cruza la salida no bloqueada con menos cola (E8).
     Rellena ``abandoned`` o bien ``exit_id``, ``t_exit_queue`` y ``t_safe``.
     """
     env = ctx.env
@@ -157,8 +124,7 @@ def _close_open_conflict(spectator: Spectator, ctx: SimContext) -> None:
     """Un conflicto I1 en curso al sonar la alarma se da por terminado entonces.
 
     Solo puede tener uno abierto quien tuvo conflicto y aún no se ha sentado; para
-    el resto no se recorre la lista de incidencias (T5.4: con N = 48.775 y unas
-    1.750 incidencias, recorrerla para todos costaba unos 2 s por réplica).
+    el resto no se recorre la lista de incidencias, por rendimiento.
     """
     if not spectator.conflict or not math.isnan(spectator.t_seated):
         return

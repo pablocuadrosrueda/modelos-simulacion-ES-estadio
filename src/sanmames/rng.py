@@ -1,22 +1,9 @@
 """Flujos de números aleatorios independientes por fuente de azar.
 
-Responsable: A.
-
-Cada fuente de azar del modelo tiene su propio ``numpy.random.Generator``,
-derivado de la semilla de la réplica con ``SeedSequence``. El índice de cada
-fuente es fijo (posición en :data:`STREAM_NAMES`), de modo que:
-
-* la misma semilla reproduce exactamente la réplica;
-* consumir más o menos números de una fuente no altera las demás. Esto es lo
-  que permite usar números aleatorios comunes entre escenarios (memoria §5.3).
-
-Regla: **solo se añaden nombres al final** de :data:`STREAM_NAMES`. Reordenar
-o borrar cambia todos los resultados (anótalo en ``docs/DECISIONES.md``).
-
-Ejemplo::
-
-    rngs = RngStreams(seed=1234)
-    s = rngs["service"].triangular(2, 4, 6)
+Cada fuente tiene su ``numpy.random.Generator``, derivado de la semilla de la réplica
+con ``SeedSequence`` y un índice fijo (su posición en :data:`STREAM_NAMES`): la misma
+semilla reproduce la réplica y consumir más o menos números de una fuente no altera las
+demás (números aleatorios comunes, memoria §5.3). Solo se añaden nombres al final.
 """
 
 from __future__ import annotations
@@ -68,11 +55,8 @@ def _key_ints(key: tuple[str | int, ...]) -> tuple[int, ...]:
 class RngStreams:
     """Colección de generadores independientes, uno por fuente de azar.
 
-    Args:
-        seed: semilla (entero >= 0) de la réplica.
-
-    Los generadores se crean bajo demanda y se cachean: ``rngs["x"]`` devuelve
-    siempre el mismo objeto dentro de una réplica.
+    ``seed`` es la semilla (entero >= 0) de la réplica. Los generadores se crean bajo
+    demanda y se cachean: ``rngs["x"]`` es siempre el mismo objeto en una réplica.
     """
 
     def __init__(self, seed: int) -> None:
@@ -104,11 +88,9 @@ class RngStreams:
     def substream(self, name: str, *key: str | int) -> np.random.Generator:
         """Generador nuevo derivado del flujo ``name`` y de la identidad ``key``.
 
-        Para fuentes de azar **por recurso** (p. ej. un torno ``("A", 1, 2)``)
-        cuyo calendario debe ser el mismo en todos los escenarios: depende solo
-        de la semilla, del flujo y de ``key``, no del orden en que se crean los
-        recursos ni de cuántos hay (D22). No consume números de ``rngs[name]``.
-        No se cachea: cada llamada devuelve un generador desde el principio.
+        Para fuentes por recurso (p. ej. un torno ``("A", 1, 2)``): depende solo de la
+        semilla, del flujo y de ``key``, no del orden ni del número de recursos. No
+        consume números de ``rngs[name]`` ni se cachea.
         """
         base = self.seed_sequence(self.seed, name)
         return np.random.default_rng(

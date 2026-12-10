@@ -1,17 +1,9 @@
 """Orquestación de una réplica (E0, E9).
 
-Responsable: C.
-
-``run_replica`` es el único punto de entrada a la simulación:
-
-1. E0: crea ``simpy.Environment(initial_time=t_open_min * 60)``, los
-   :class:`~sanmames.rng.RngStreams` de la semilla, los recursos
-   (``entry``, ``stadium``, ``exit``) y los espectadores (``arrivals``);
-2. lanza un proceso por espectador que encadena entrada -> asiento ->
-   (permanencia) -> salida, y los procesos auxiliares (averías, cierre de
-   puerta, alarma) según la configuración;
-3. E9: corre hasta que todos salgan o hasta ``max_sim_hours``;
-4. devuelve el DataFrame de espectadores.
+``run_replica`` crea en E0 el entorno SimPy, los flujos aleatorios, los recursos y los
+espectadores; lanza un proceso por espectador (entrada -> asiento -> permanencia ->
+salida) y los auxiliares (averías, cierre de puerta, alarma), y en E9 corre hasta que
+todos salen o hasta ``max_sim_hours``. Devuelve el DataFrame de espectadores.
 """
 
 from __future__ import annotations
@@ -70,23 +62,11 @@ def _spectator_journey(spectator: Spectator, ctx: SimContext) -> Generator[Any, 
 def run_replica(config: Config, seed: int) -> pd.DataFrame:
     """Simula entrada, permanencia y salida ordinaria con la semilla ``seed``.
 
-    Termina al salir el último espectador o al alcanzar ``max_sim_hours``
-    desde la apertura. Si se alcanza ese límite, conserva todos los espectadores
-    y deja en NaN los sucesos pendientes. Admite FIFO/prioridad, conflictos I1,
-    relecturas I2, averías I3, cierre I4 y emergencia. La alarma interrumpe
-    los recorridos; quienes están dentro evacúan, los que siguen fuera abandonan
-    o no llegan (D28). La salida ordinaria aplica la política configurada.
-
-    Args:
-        config: escenario ya validado (``config.load_config`` / ``load_experiment``).
-        seed: semilla de la réplica; misma semilla => mismo resultado.
-
-    Returns:
-        DataFrame con una fila por espectador y columnas
-        ``entities.SPECTATOR_COLUMNS`` (en ese orden). Tiempos en minutos
-        respecto al inicio del partido. ``df.attrs`` contiene
-        ``"incidents"`` (DataFrame con ``entities.INCIDENT_COLUMNS``),
-        ``"seed"`` y ``"scenario"`` (``config.name``).
+    Termina al salir el último espectador o al alcanzar ``max_sim_hours`` desde la
+    apertura (los sucesos pendientes quedan en NaN). Con alarma, quien está dentro evacúa
+    y quien sigue fuera abandona o no llega. Devuelve una fila por espectador
+    (``entities.SPECTATOR_COLUMNS``, tiempos en minutos) y en ``df.attrs`` las
+    incidencias (``"incidents"``), ``"seed"`` y ``"scenario"``.
     """
     env = simpy.Environment(initial_time=min_to_s(config.t_open_min))
     ctx = SimContext(env=env, config=config, rngs=RngStreams(seed))
@@ -97,7 +77,7 @@ def run_replica(config: Config, seed: int) -> pd.DataFrame:
     ctx.exits = build_exit_resources(ctx)
     ctx.spectators = generate_spectators(config, ctx.rngs)
 
-    # D16/D18: la lista viene ordenada por llegada e id. Cada proceso espera
+    # La lista viene ordenada por llegada e id. Cada proceso espera
     # por sí mismo hasta la llegada y usa los tiempos aleatorios de su espectador.
     journeys = [env.process(_spectator_journey(sp, ctx)) for sp in ctx.spectators]
     env.process(alarm_process(ctx, journeys))

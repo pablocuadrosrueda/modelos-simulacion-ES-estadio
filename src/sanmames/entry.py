@@ -1,23 +1,11 @@
 """Fase A · Entrada: colas de puerta y control en torno (E1, E2, E3, I2, I3).
 
-Responsable: A.
-
-Memoria §3.1 pasos 3-4, §3.2 y §4.5:
-
-* cada puerta tiene ``turnstiles_per_gate`` tornos modelados como un
-  ``simpy.PriorityResource`` (capacidad = tornos de la puerta);
-* FIFO por defecto; con ``queue_discipline == "priority"`` los grupos de
-  ``priority_groups`` piden con prioridad mayor (no expulsiva);
-* servicio Triangular(2, 4, 6) s; con prob. 3 % hay relectura (I2) que añade
-  Uniforme(5, 15) s;
-* I3 (avería): un proceso por torno pide el recurso con la máxima prioridad
-  tras un tiempo Exponencial(240 min) y lo retiene Uniforme(3, 10) min; nunca
-  corta un servicio en curso;
-* si la puerta está cerrada (I4, ver ``incidents.py``) se redirige a la puerta
-  de la macrozona con menos cola o se espera a que reabra.
-
-Prioridades SimPy (menor = antes): ``PRIORITY_FAILURE`` < ``PRIORITY_HIGH`` <
-``PRIORITY_NORMAL``.
+Memoria §3.1 pasos 3-4, §3.2 y §4.5. Cada puerta es un ``simpy.PriorityResource`` con
+``turnstiles_per_gate`` tornos, FIFO o con prioridad no expulsiva (X3). Servicio
+Triangular(2, 4, 6) s, más Uniforme(5, 15) s si hay relectura (I2). Una avería (I3)
+toma un torno con la máxima prioridad sin cortar un servicio en curso; con la puerta
+cerrada (I4) se redirige o se espera. Prioridades SimPy (menor = antes):
+``PRIORITY_FAILURE`` < ``PRIORITY_HIGH`` < ``PRIORITY_NORMAL``.
 """
 
 from __future__ import annotations
@@ -53,19 +41,17 @@ class EntryResources:
     failed_turnstiles: dict[tuple[str, int], int] = field(default_factory=dict)
     """``tornos_averiados[p]``."""
     read_failure_u: np.ndarray = field(default_factory=lambda: np.empty(0))
-    """Uniforme(0, 1) del espectador ``id``: hay relectura si ``< prob`` (I2, D26)."""
+    """Uniforme(0, 1) del espectador ``id``: hay relectura si ``< prob`` (I2)."""
     read_failure_extra_s: np.ndarray = field(default_factory=lambda: np.empty(0))
-    """Tiempo extra (s) de la relectura del espectador ``id`` (I2, D26)."""
+    """Tiempo extra (s) de la relectura del espectador ``id`` (I2)."""
 
 
 def build_entry_resources(ctx: SimContext) -> EntryResources:
     """Crea tornos y estado de puertas para todas las macrozonas de ``ctx.config``.
 
-    Por cada puerta ``(zone, gate)`` (``gate`` 1-indexada): un
-    ``PriorityResource`` con ``turnstiles_per_gate`` plazas, la puerta abierta,
-    un evento de reapertura sin disparar y 0 tornos averiados. Sortea además,
-    para los ``n_spectators``, la ocurrencia y el tiempo extra de la relectura
-    I2 (``sample_read_failures``, D26).
+    Por cada puerta ``(zone, gate)`` (1-indexada): un ``PriorityResource`` con
+    ``turnstiles_per_gate`` plazas, abierta y con 0 tornos averiados. Sortea además la
+    relectura I2 de cada espectador (``sample_read_failures``).
     """
     cfg = ctx.config
     res = EntryResources()
@@ -85,7 +71,7 @@ def build_entry_resources(ctx: SimContext) -> EntryResources:
 def sample_read_failures(
     params: ReadFailureParams, n: int, rng: np.random.Generator
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Sorteo de I2 para ``n`` espectadores (D26), del flujo ``"read_failure"``.
+    """Sorteo de I2 para ``n`` espectadores, del flujo ``"read_failure"``.
 
     Devuelve ``(u, extra_s)``: ``u`` ~ Uniforme(0, 1), de modo que hay relectura
     si ``u < prob``, y el tiempo extra en segundos ~ Uniforme(``extra_s``).
@@ -99,7 +85,7 @@ def sample_read_failures(
 def has_read_failure(spectator: Spectator, ctx: SimContext) -> bool:
     """¿Necesita el espectador una relectura en el torno (I2)?
 
-    No sortea: compara su número ``u`` de E0 con ``read_failure.prob`` (D26).
+    No sortea: compara su número ``u`` de E0 con ``read_failure.prob``.
     Con la incidencia desactivada, siempre ``False``.
     """
     params = ctx.config.incidents.read_failure
@@ -112,13 +98,9 @@ def has_read_failure(spectator: Spectator, ctx: SimContext) -> bool:
 def priority_of(spectator: Spectator, ctx: SimContext) -> int:
     """Prioridad SimPy del espectador en el torno según la disciplina de cola.
 
-    * ``"fifo"``: todos ``PRIORITY_NORMAL``; a igual prioridad SimPy atiende por
-      orden de petición.
-    * ``"priority"`` (X3): los grupos de ``config.priority_groups`` piden con
-      ``PRIORITY_HIGH`` y pasan por delante de los ``PRIORITY_NORMAL`` que esperan.
-      Es **no expulsiva**: ``entry_process`` pide siempre con ``preempt=False``, así
-      que un control ya iniciado nunca se interrumpe. Dentro de cada nivel sigue
-      siendo FIFO.
+    Con ``"fifo"`` todos piden con ``PRIORITY_NORMAL``; con ``"priority"`` (X3) los grupos
+    de ``config.priority_groups`` piden con ``PRIORITY_HIGH``. Es no expulsiva: un
+    control ya iniciado nunca se interrumpe. Dentro de cada nivel se sigue el orden FIFO.
     """
     cfg = ctx.config
     if cfg.queue_discipline == "fifo":
@@ -131,16 +113,10 @@ def priority_of(spectator: Spectator, ctx: SimContext) -> int:
 def choose_gate(spectator: Spectator, ctx: SimContext) -> int:
     """Puerta a la que se une el espectador en E1, aplicando la redirección de I4.
 
-    Se evalúa una sola vez, al llegar, con el estado de ese instante:
-
-    * puerta asignada abierta: ``spectator.gate``;
-    * cerrada y ``redirect_on_gate_closure``: la puerta **abierta** de su
-      macrozona con menos cola, por ``(len(queue), count, nº de puerta)``;
-      determinista, sin azar (D23);
-    * cerrada sin redirección, o sin ninguna alternativa abierta: devuelve
-      ``spectator.gate`` (cerrada) y ``entry_process`` espera a que reabra.
-
-    No hay desplazamiento extra al redirigirse (la memoria no modela el exterior).
+    Se decide una vez, al llegar: su puerta si está abierta; si está cerrada y hay
+    redirección, la puerta abierta de su macrozona con menos cola, de forma determinista;
+    si no, su puerta, y ``entry_process`` espera a que reabra. Redirigirse no añade
+    desplazamiento, porque la memoria no modela el exterior.
     """
     assert ctx.entry is not None, "build_entry_resources debe ejecutarse antes (E0)"
     entry = ctx.entry
@@ -161,21 +137,10 @@ def choose_gate(spectator: Spectator, ctx: SimContext) -> int:
 def entry_process(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, None]:
     """Proceso SimPy: llegada -> cola -> torno (E1-E3).
 
-    Rellena ``gate_used``, ``t_start_control``, ``t_end_control`` y
-    ``read_failure``. Al terminar, el llamador continúa con
-    ``stadium.seating_process``.
-
-    Si se lanza antes de ``t_arrival``, espera hasta esa hora. En la llegada
-    elige puerta con ``choose_gate`` (``gate_used`` es la puerta realmente usada).
-    Si esa puerta está cerrada (I4 sin redirección o sin alternativa), espera a
-    que reabra leyendo ``reopen_event`` en cada vuelta, porque
-    ``gate_closure_process`` lo sustituye al dispararlo, y se une después a la
-    cola de su puerta conservando el orden de llegada (D13). El cierre solo
-    afecta a quien llega mientras dura: quien ya está en cola o en control sigue
-    (hipótesis D23). Si el espectador tiene fallo de lectura (I2,
-    ``has_read_failure``), la relectura añade ``read_failure_extra_s[id]`` al
-    servicio sin liberar el torno: ``read_failure = True``, ``t_end_control``
-    incluye el extra y se registra una incidencia ``I2`` de la puerta usada.
+    Elige puerta con ``choose_gate``; si está cerrada, espera a que reabra y se une a la
+    cola en orden de llegada. El cierre solo afecta a quien llega mientras dura: quien ya
+    está en cola o en control sigue. La relectura (I2) alarga el servicio sin liberar el
+    torno. Rellena ``gate_used``, ``t_start_control``, ``t_end_control`` y ``read_failure``.
     """
     env = ctx.env
     assert ctx.entry is not None, "build_entry_resources debe ejecutarse antes (E0)"
@@ -196,7 +161,7 @@ def entry_process(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, 
         yield req
         if on_time and env.now == t_request_s:
             # Sin cola: la espera es exactamente 0 (s_to_min(min_to_s(t)) puede
-            # quedar ~1e-14 min por debajo de t_arrival; aviso de B en T1.3).
+            # quedar ~1e-14 min por debajo de t_arrival).
             spectator.t_start_control = spectator.t_arrival
         else:
             spectator.t_start_control = s_to_min(env.now)
@@ -241,17 +206,10 @@ def _turnstile_failure_loop(
 ) -> Generator[Any, Any, None]:
     """Ciclo de fallo y reparación del torno ``k`` de la puerta ``(zone, gate)`` (I3).
 
-    1. Funciona Exponencial(``mtbf_min``) (el reloj cuenta solo en funcionamiento,
-       D22).
-    2. Pide una plaza del recurso de la puerta con ``PRIORITY_FAILURE`` y
-       ``preempt=False``: adelanta a todos los que esperan, también a
-       ``PRIORITY_HIGH``, pero nunca corta un servicio en curso.
-    3. Al conseguirla, el torno queda parado Uniforme(``repair_min``) min: suma
-       en ``failed_turnstiles`` y registra una incidencia ``I3`` con ``t_end``
-       al terminar la reparación.
-
-    Usa un generador propio derivado de ``(zone, gate, k)`` (D22), así que el
-    calendario de sorteos de un torno es el mismo en todos los escenarios.
+    Funciona Exponencial(``mtbf_min``), contando solo el tiempo en funcionamiento; pide
+    una plaza con ``PRIORITY_FAILURE`` sin cortar ningún servicio y queda parado
+    Uniforme(``repair_min``) min. Su generador depende solo de ``(zone, gate, k)``, así
+    que el calendario de averías de cada torno es el mismo en todos los escenarios.
     """
     env = ctx.env
     params = ctx.config.incidents.turnstile_failure

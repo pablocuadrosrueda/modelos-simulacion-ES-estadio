@@ -1,15 +1,9 @@
 """KPIs por réplica (memoria §2.2 y §4.4).
 
-Responsable: C.
-
-``compute_kpis`` recibe el DataFrame de una réplica (una fila por espectador,
-columnas ``entities.SPECTATOR_COLUMNS``) y devuelve un dict con las claves de
-:data:`KPI_COLUMNS`. Las definiciones exactas están en ``docs/CONTRATOS.md``.
-Un KPI que no aplica al escenario (p. ej. evacuación sin emergencia) vale NaN.
-
-Los estadísticos ponderados en el tiempo (cola máxima, utilización) se
-reconstruyen a partir de los instantes de cada espectador, de modo que el
-DataFrame es autosuficiente.
+``compute_kpis`` recibe el DataFrame de una réplica (columnas
+``entities.SPECTATOR_COLUMNS``) y devuelve un dict con las claves de :data:`KPI_COLUMNS`.
+Un KPI que no aplica (p. ej. evacuación sin emergencia) vale NaN. Las colas máximas y la
+utilización se reconstruyen a partir de los instantes de cada espectador.
 """
 
 from __future__ import annotations
@@ -23,7 +17,7 @@ from .config import Config
 from .entities import INCIDENT_COLUMNS
 
 _TIME_TOL_MIN = 1e-9
-"""Tolerancia numérica de conversión s <-> min (aviso B, D18)."""
+"""Tolerancia numérica de conversión s <-> min."""
 
 ID_COLUMNS: list[str] = ["experiment", "scenario", "replica", "seed"]
 """Columnas identificativas de cada fila de la tabla de KPIs (las añade experiments.py)."""
@@ -57,11 +51,9 @@ KPI_COLUMNS: list[str] = [
 def queue_length_max(start: pd.Series, end: pd.Series) -> int:
     """Máximo de elementos simultáneamente en ``[start, end)`` (cola reconstruida).
 
-    Útil para la cola de una puerta (``t_arrival``, ``t_start_control``) o de
-    una salida (``t_exit_queue``, ``t_exit``). Empareja las series por posición.
-    Ignora filas con NaN en ``start``. Si ``end`` es NaN, el elemento sigue
-    esperando. Una espera de duración cero no ocupa cola; en un empate de
-    tiempos, las salidas se procesan antes que las llegadas.
+    Empareja las series por posición e ignora filas con ``start`` NaN; con ``end`` NaN el
+    elemento sigue esperando. Una espera nula no ocupa cola y, en un empate, las salidas
+    se procesan antes que las llegadas.
     """
     events: list[tuple[float, int]] = []
     for arrival, departure in zip(start, end, strict=True):
@@ -111,20 +103,10 @@ def _conflict_delay_s(df: pd.DataFrame, incidents: pd.DataFrame) -> float:
 def compute_kpis(df: pd.DataFrame, config: Config) -> dict[str, Any]:
     """Calcula los KPIs de entrada, incidencias y salida ordinaria.
 
-    La evacuación usa como denominador todos los espectadores dentro al sonar
-    la alarma, incluidos los pendientes si la réplica queda truncada.
-    Las medias de espera y acceso usan
-    los tiempos observados, sin convertir los sucesos pendientes en ceros.
-    Sin observaciones, las medias y porcentajes son NaN; los recuentos y la
-    cola máxima son cero. La utilización requiere algún control terminado.
-
-    Args:
-        df: resultado de ``runner.run_replica`` (columnas ``SPECTATOR_COLUMNS``;
-            ``df.attrs["incidents"]`` con las incidencias).
-        config: configuración con la que se generó ``df``.
-
-    Returns:
-        dict con exactamente las claves de :data:`KPI_COLUMNS`.
+    ``df`` es el resultado de ``runner.run_replica`` y ``config``, su configuración. Las
+    medias usan solo tiempos observados (sin observaciones son NaN). La evacuación usa
+    como denominador a todos los que estaban dentro al sonar la alarma. Devuelve un dict
+    con exactamente las claves de :data:`KPI_COLUMNS`.
     """
     kpis: dict[str, Any] = dict.fromkeys(KPI_COLUMNS, math.nan)
     kpis["n_spectators"] = len(df)
@@ -152,7 +134,7 @@ def compute_kpis(df: pd.DataFrame, config: Config) -> dict[str, Any]:
     service = df["t_end_control"] - df["t_start_control"]
     control_window = df["t_end_control"].max() - config.t_open_min
     if service.notna().any() and control_window > 0:
-        # D12: todos los tornos nominales, desde apertura hasta el último control.
+        # Todos los tornos nominales, desde la apertura hasta el último control.
         kpis["turnstile_util"] = float(service.sum() / (config.n_turnstiles * control_window))
 
     access = (df["t_seated"] - df["t_arrival"]).dropna()

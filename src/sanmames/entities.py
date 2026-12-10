@@ -1,15 +1,9 @@
 """Entidades del modelo (memoria §4.1).
 
-Responsable: A.
-
-* :class:`Spectator`: entidad principal. Una fila del DataFrame de resultados
-  por espectador; las columnas están en :data:`SPECTATOR_COLUMNS` y se
-  describen en ``docs/CONTRATOS.md``.
-* :class:`Incident`: registro auxiliar de cada incidencia I1-I4.
-
-Convención de tiempos: todos los ``t_*`` son **minutos respecto al inicio del
-partido** (t = 0; apertura de puertas en t = -90). ``NaN`` = el suceso no ha
-ocurrido (p. ej. ``t_safe`` fuera de una evacuación).
+:class:`Spectator` es la entidad principal (una fila por espectador; columnas en
+:data:`SPECTATOR_COLUMNS`) e :class:`Incident`, el registro de cada incidencia I1-I4.
+Los ``t_*`` son minutos respecto al inicio del partido (t = 0; apertura en t = -90) y
+``NaN`` indica que el suceso no ha ocurrido.
 """
 
 from __future__ import annotations
@@ -48,7 +42,7 @@ class Spectator:
     """Llegada a la cola de su puerta (E1)."""
     service_s: float
     """Tiempo de servicio en torno (s), ya sorteado: Triangular(``service_time_s``).
-    Se fija al generarlo para que sea el mismo en todos los escenarios (D17)."""
+    Se fija al generarlo para que sea el mismo en todos los escenarios."""
 
     # -- rellenados durante la simulación ---------------------------------
     gate_used: int = -1

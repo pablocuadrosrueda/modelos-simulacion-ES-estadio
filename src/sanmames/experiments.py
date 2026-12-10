@@ -1,11 +1,8 @@
 """Ejecución de experimentos: varias réplicas por escenario (RF06).
 
-Responsable: C.
-
-Un *experimento* es un fichero de ``configs/experiments`` (``X1_2tornos``,
-``S1_sensibilidad``...). Puede contener uno o varios escenarios (``variants``).
-Todas las réplicas ``j`` de todos los escenarios usan la misma semilla
-``replica_seed(base_seed, j)`` (números aleatorios comunes, memoria §5.3).
+Un experimento es un fichero de ``configs/experiments`` con uno o varios escenarios.
+La réplica ``j`` de todos los escenarios usa la semilla ``replica_seed(base_seed, j)``
+(números aleatorios comunes, memoria §5.3).
 """
 
 from __future__ import annotations
@@ -32,13 +29,9 @@ def list_experiments(directory: Path = EXPERIMENTS_DIR) -> list[str]:
 def find_experiment_file(name: str, directory: Path = EXPERIMENTS_DIR) -> Path:
     """Resuelve ``name`` a un fichero de experimento.
 
-    Acepta una ruta a un JSON, también fuera de ``configs/experiments``, el
-    stem exacto (``"X1_2tornos"``) o un prefijo que identifique un único fichero
-    (``"X0"`` -> ``X0_base.json``).
-
-    Raises:
-        FileNotFoundError: si no hay coincidencia.
-        ValueError: si el prefijo es ambiguo (p. ej. ``"X1"``).
+    Acepta una ruta a un JSON, el stem exacto (``"X1_2tornos"``) o un prefijo único
+    (``"X0"`` -> ``X0_base.json``). Lanza ``FileNotFoundError`` si no hay coincidencia y
+    ``ValueError`` si el prefijo es ambiguo (p. ej. ``"X1"``).
     """
     candidate = Path(name).expanduser()
     if candidate.is_file():
@@ -66,12 +59,9 @@ def replica_seed(base_seed: int, replica: int) -> int:
 def run_experiment(name: str, n_reps: int, base_seed: int = DEFAULT_BASE_SEED) -> pd.DataFrame:
     """Ejecuta ``n_reps`` réplicas de cada escenario del experimento ``name``.
 
-    Acepta los mismos nombres y rutas que ``find_experiment_file``. No escribe
-    archivos: la CLI guarda la tabla devuelta en ``results/<fichero>_kpis.csv``.
-
-    Returns:
-        Tabla de KPIs por réplica: una fila por (escenario, réplica) con columnas
-        ``metrics.ID_COLUMNS + metrics.KPI_COLUMNS``.
+    Acepta los nombres de ``find_experiment_file`` y no escribe archivos. Devuelve la
+    tabla de KPIs: una fila por (escenario, réplica) con columnas
+    ``metrics.ID_COLUMNS + metrics.KPI_COLUMNS``.
     """
     if isinstance(n_reps, bool) or not isinstance(n_reps, int) or n_reps < 1:
         raise ValueError("n_reps debe ser un entero >= 1")

@@ -1,12 +1,8 @@
 """Análisis estadístico entre réplicas y escenarios (memoria §5.3).
 
-Responsable: C.
-
-* media ± t_{0,975; n-1} · s / √n de cada KPI;
-* intervalo de confianza de la diferencia con X0 (réplicas emparejadas por
-  semilla, números aleatorios comunes);
-* número de réplicas necesario n = (t · s / h)² con h ≤ 5 % de la espera media;
-* gráficas con matplotlib (guardar en ``results/``).
+IC de la media de cada KPI (t-Student), IC de la diferencia con el escenario de
+referencia emparejando por semilla (números aleatorios comunes) y número de réplicas
+necesario n = (t · s / h)² con h ≤ 5 % de la espera media.
 """
 
 from __future__ import annotations
@@ -90,10 +86,9 @@ def required_replications(
 ) -> int:
     """Estima el total necesario con n = ceil((t_piloto * s / h)^2).
 
-    h = rel_halfwidth * abs(media); usa los grados de libertad del piloto y
-    devuelve al menos las réplicas válidas ya disponibles. No garantiza que
-    la precisión final se alcance: debe comprobarse al ampliar la muestra.
-    Media cero con variabilidad no permite un objetivo relativo finito.
+    h = rel_halfwidth * abs(media), con los grados de libertad del piloto; devuelve al
+    menos las réplicas válidas ya disponibles. La precisión final debe comprobarse al
+    ampliar la muestra; con media cero y variabilidad no hay objetivo relativo finito.
     """
     _validate_level(level)
     if not math.isfinite(rel_halfwidth) or rel_halfwidth <= 0:

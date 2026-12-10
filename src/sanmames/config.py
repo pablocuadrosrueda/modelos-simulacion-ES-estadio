@@ -1,19 +1,10 @@
 """Carga y validación de la configuración de un escenario.
 
-Responsable: A.
-
-Una configuración se construye siempre como ``configs/base.json`` + un diff
-(``overrides``) que se fusiona en profundidad. El resultado se convierte en
-dataclasses inmutables (:class:`Config`) y se valida:
-
-* claves desconocidas o ausentes -> :class:`ConfigError`;
-* tipos incorrectos -> :class:`ConfigError`;
-* reglas semánticas (repartos que suman 1, perfiles que suman 1, rangos de las
-  distribuciones, etc.) -> :class:`ConfigError`.
-
-Unidades: los nombres de campo llevan sufijo de unidad (``_min``, ``_s``,
-``_m``, ``_mps``). Los tiempos ``t_*_min`` son minutos respecto al inicio del
-partido (``t = 0``).
+Una configuración es ``configs/base.json`` más un diff (``overrides``) fusionado en
+profundidad y convertido en dataclasses inmutables (:class:`Config`). Las claves
+desconocidas o ausentes, los tipos incorrectos y las reglas semánticas incumplidas
+lanzan :class:`ConfigError`. Los campos llevan sufijo de unidad (``_min``, ``_s``,
+``_m``, ``_mps``); los ``t_*_min`` son minutos respecto al inicio del partido (t = 0).
 """
 
 from __future__ import annotations
@@ -483,13 +474,9 @@ _EXPERIMENT_KEYS = {"experiment", "label", "question", "overrides", "variants"}
 def load_experiment(path: str | Path, base_path: str | Path = BASE_CONFIG_PATH) -> Experiment:
     """Carga un fichero de experimento (diff sobre ``base_path``).
 
-    El fichero tiene ``experiment``, ``label``, ``question`` y exactamente uno de:
-
-    * ``overrides``: dict que se fusiona sobre la base -> una Config;
-    * ``variants``: lista de ``{"name", "overrides"}`` -> una Config por variante
-      (``name`` de la variante pasa a ``Config.name``).
-
-    Si un escenario no fija ``name``, se usa el nombre del fichero (sin ``.json``).
+    El fichero tiene ``experiment``, ``label``, ``question`` y ``overrides`` (una Config)
+    o ``variants`` (lista de ``{"name", "overrides"}``, una Config por variante). Si un
+    escenario no fija ``name``, se usa el nombre del fichero sin ``.json``.
     """
     path = Path(path)
     data = _read_json(path)

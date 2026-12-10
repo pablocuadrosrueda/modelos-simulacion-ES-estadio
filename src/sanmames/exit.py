@@ -1,22 +1,10 @@
-"""Fase C · Salida ordinaria (E5, E6).
+"""Fase C · Salida ordinaria (E5, E6; memoria §3.1, §4.3 y §4.5).
 
-Responsable: B.
-
-Memoria §3.1 Fase C, §4.3 y §4.5:
-
-* en ``t_end_min`` se libera la salida (E5): todos a la vez
-  (``exit_policy == "simultaneous"``) o la grada inferior primero y la
-  superior ``exit_stagger_min`` después (``"staggered"``);
-* cada espectador recorre de nuevo ``distance_m`` a su velocidad y elige la
-  salida de su macrozona con menos cola (desempate: flujo ``"exit_choice"``);
-* cada salida es un ``simpy.Resource`` de capacidad 1 con paso determinista
-  ``60 / (exit_width_m * exit_rate_per_m_min)`` s por persona (≈ 0,23 s);
-* al pasar registra ``t_exit`` (E6).
-
-Números aleatorios comunes (D24): el desempate entre salidas igual de cargadas es
-una variable por espectador. ``build_exit_resources`` sortea de una vez
-``n_spectators`` uniformes del flujo ``"exit_choice"`` y el espectador ``id`` usa
-la suya, como en D18.
+En ``t_end_min`` se libera la salida (E5), simultánea o escalonada por gradas. Cada
+espectador recorre de nuevo ``distance_m`` y elige la salida de su macrozona con menos
+cola; cada salida es un ``simpy.Resource`` de capacidad 1 con paso determinista
+``60 / (exit_width_m * exit_rate_per_m_min)`` s por persona. Los empates se deshacen con
+un número por espectador, igual en todos los escenarios. Al pasar registra ``t_exit`` (E6).
 """
 
 from __future__ import annotations
@@ -44,10 +32,10 @@ class ExitResources:
     blocked: set[tuple[str, int]] = field(default_factory=set)
     """Salidas inutilizadas (variante X7 con bloqueo)."""
     tie_u: np.ndarray = field(default_factory=lambda: np.empty(0))
-    """Uniforme(0, 1) del espectador ``id`` para desempatar salidas (D24)."""
+    """Uniforme(0, 1) del espectador ``id`` para desempatar salidas."""
     reaction_s: np.ndarray = field(default_factory=lambda: np.empty(0))
     """Tiempo de reacción a la alarma (s) del espectador ``id``; lo rellena
-    ``emergency.alarm_process`` al sonar la alarma (D28)."""
+    ``emergency.alarm_process`` al sonar la alarma."""
 
 
 def exit_pass_time_s(width_m: float, rate_per_m_min: float) -> float:
@@ -67,7 +55,7 @@ def build_exit_resources(ctx: SimContext) -> ExitResources:
 
     Por cada salida ``(zone, exit_id)`` (``exit_id`` 1-indexado) un ``Resource``
     de capacidad 1 con el paso ordinario, ninguna bloqueada. Sortea además los
-    ``n_spectators`` números de desempate (D24).
+    ``n_spectators`` números de desempate.
     """
     cfg = ctx.config
     res = ExitResources()
@@ -104,7 +92,7 @@ def choose_exit(spectator: Spectator, ctx: SimContext) -> int:
     """Salida no bloqueada de su macrozona con menos cola.
 
     Si varias empatan, elige entre ellas con el número de desempate del
-    espectador (D24): la ``floor(u * k)``-ésima de las ``k`` empatadas, en orden
+    espectador: la ``floor(u * k)``-ésima de las ``k`` empatadas, en orden
     de ``exit_id``.
     """
     assert ctx.exits is not None, "build_exit_resources debe ejecutarse antes (E0)"
@@ -125,12 +113,9 @@ def choose_exit(spectator: Spectator, ctx: SimContext) -> int:
 def exit_process(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, None]:
     """Proceso SimPy: liberación -> desplazamiento -> cola -> paso por salida.
 
-    Si se lanza antes de su liberación (E5), espera hasta entonces; si se lanza
-    después (p. ej. se sentó tarde), sale en ese momento. Camina
-    ``distance_m / speed_mps`` s, elige salida al llegar (``choose_exit``), hace
-    cola y la atraviesa en ``pass_time_s`` (E6).
-
-    Rellena ``exit_id``, ``t_exit_queue`` y ``t_exit``.
+    Espera a su liberación (E5), o sale en ese momento si se sentó tarde; camina
+    ``distance_m / speed_mps`` s, elige salida con ``choose_exit``, hace cola y la
+    atraviesa en ``pass_time_s`` (E6). Rellena ``exit_id``, ``t_exit_queue`` y ``t_exit``.
     """
     env = ctx.env
     assert ctx.exits is not None, "build_exit_resources debe ejecutarse antes (E0)"

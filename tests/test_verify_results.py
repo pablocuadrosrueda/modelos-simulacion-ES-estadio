@@ -26,7 +26,10 @@ def verifier(monkeypatch):
 
 @pytest.fixture
 def campaign(verifier, tmp_path):
-    for name in [f"{table}.csv" for table in verifier.FILES] + ["manifest.json"]:
+    for name in [f"{table}.csv" for table in verifier.FILES] + [
+        "manifest.json",
+        verifier.CODE_DIGESTS,
+    ]:
         shutil.copyfile(ROOT / "results/final" / name, tmp_path / name)
     return tmp_path
 
@@ -155,11 +158,43 @@ def test_changing_capacity_does_not_block_replay(verifier, campaign, model_copy)
         verifier.verify(campaign, replay=True)
 
 
-def test_changing_runner_still_blocks_replay(verifier, campaign, model_copy):
+def test_changing_runner_code_still_blocks_replay(verifier, campaign, model_copy):
     with (model_copy / "runner.py").open("a", encoding="utf-8") as f:
-        f.write("\n# cambio en el modelo\n")
+        f.write("\nCAMBIO_EN_EL_MODELO = 1\n")
     with pytest.raises(ValueError, match="Modelo distinto del cálculo original: .*runner.py"):
         verifier.verify(campaign, replay=True)
+
+
+def test_comment_and_docstring_changes_pass_replay_hash(verifier, campaign, model_copy):
+    path = model_copy / "runner.py"
+    text = path.read_text(encoding="utf-8")
+    path.write_text('"""Docstring nuevo."""\n# comentario nuevo\n' + text.split('"""', 2)[2])
+    # Pasa la comprobación de huellas y llega a la réplica (falseada a propósito).
+    with pytest.raises(ValueError, match="identidades del runner"):
+        verifier.verify(campaign, replay=True)
+
+
+def test_without_code_digests_any_byte_change_blocks_replay(verifier, campaign, model_copy):
+    (campaign / verifier.CODE_DIGESTS).unlink()
+    with (model_copy / "runner.py").open("a", encoding="utf-8") as f:
+        f.write("\n# cambio en un comentario\n")
+    with pytest.raises(ValueError, match="Modelo distinto del cálculo original: src/"):
+        verifier.verify(campaign, replay=True)
+
+
+def test_code_digests_match_manifest(verifier):
+    final = ROOT / "results/final"
+    manifest = json.loads((final / "manifest.json").read_text(encoding="utf-8"))
+    digests = json.loads((final / verifier.CODE_DIGESTS).read_text(encoding="utf-8"))
+    modules = {
+        name
+        for name in manifest["source_sha256"]
+        if name.startswith("src/") and name not in verifier.ANALYSIS_ONLY
+    }
+    assert set(digests) - {"note"} == modules
+    for name in modules:
+        assert digests[name]["sha256"] == manifest["source_sha256"][name]
+        assert verifier.code_digest(ROOT / name) == digests[name]["code_sha256"], name
 
 
 @pytest.mark.parametrize(
@@ -183,3 +218,26 @@ def test_replay_hash_excludes_only_analytical_capacity(
     )
     with pytest.raises(ValueError, match=message):
         verifier.verify(campaign, replay=True)
+
+
+def test_code_digest_ignores_comments_docstrings_and_crlf(verifier, tmp_path):
+    base, other = tmp_path / "base.py", tmp_path / "other.py"
+    base.write_text('"""Doc."""\nX = 1\n\n\ndef f():\n    """Doc."""\n    return X\n')
+    other.write_bytes(
+        b'"""Otro doc."""\r\n# comentario\r\nX = 1  # otro\r\n"""Atributo."""\r\n\r\n\r\n'
+        b'def f():\r\n    """Otro."""\r\n    return X\r\n'
+    )
+    assert verifier.code_digest(base) == verifier.code_digest(other)
+    other.write_text('"""Doc."""\nX = 2\n\n\ndef f():\n    """Doc."""\n    return X\n')
+    assert verifier.code_digest(base) != verifier.code_digest(other)
+
+
+def test_code_digest_is_the_same_in_every_python_version(verifier, tmp_path):
+    """Valor fijo, comprobado en Python 3.11 y 3.13: no depende de ``ast.dump``."""
+    path = tmp_path / "snippet.py"
+    path.write_text(
+        "class A:\n    x: int = 1\n\n\nasync def f(a, *args, b=2, **kw):\n    try:\n"
+        "        return [a + b for _ in range(3)] if a else None\n    finally:\n        pass\n"
+    )
+    expected = "446141ed0dee52fa3e1f965273a7c4d854c7295f58b4e5a86333535b457ab2bf"
+    assert verifier.code_digest(path) == expected

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import platform
@@ -28,11 +29,52 @@ KEYS = ["scenario", "seed"]
 # que genera datos lo importa, así que cambiarlo no altera los resultados y no se
 # exige su huella.
 ANALYSIS_ONLY = frozenset({"src/sanmames/capacity.py"})
+# Huellas del código sin comentarios ni docstrings de los módulos originales de la
+# campaña: permiten documentar el código sin invalidar la reproducción.
+CODE_DIGESTS = "source_code_sha256.json"
 
 
 def model_digest(path: Path) -> str:
     """Huella del código con LF: Git en Windows puede convertir LF a CRLF."""
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _canonical(node) -> str:
+    """AST en texto, sin campos vacíos ni None: igual en todas las versiones de Python."""
+    if isinstance(node, ast.AST):
+        fields = [(f, getattr(node, f, None)) for f in node._fields]
+        parts = [f"{f}={_canonical(v)}" for f, v in fields if v is not None and v != []]
+        return f"{type(node).__name__}({', '.join(parts)})"
+    if isinstance(node, list):
+        return "[" + ", ".join(_canonical(item) for item in node) + "]"
+    return repr(node)
+
+
+def _is_string(stmt) -> bool:
+    return (
+        isinstance(stmt, ast.Expr)
+        and isinstance(stmt.value, ast.Constant)
+        and isinstance(stmt.value.value, str)
+    )
+
+
+def code_digest(path: Path) -> str:
+    """Huella del código ejecutable: sin comentarios, docstrings ni cadenas sueltas."""
+    tree = ast.parse(path.read_bytes().replace(b"\r\n", b"\n"))
+    for node in ast.walk(tree):
+        for field in ("body", "orelse", "finalbody"):
+            statements = getattr(node, field, None)
+            if isinstance(statements, list):
+                setattr(node, field, [s for s in statements if not _is_string(s)])
+    return hashlib.sha256(_canonical(tree).encode()).hexdigest()
+
+
+def same_model(path: Path, name: str, digest: str, code_digests: dict) -> bool:
+    """Mismo fichero que en la campaña, o mismo código salvo comentarios y docstrings."""
+    if model_digest(path) == digest:
+        return True
+    entry = code_digests.get(name)
+    return bool(entry) and entry["sha256"] == digest and code_digest(path) == entry["code_sha256"]
 
 
 def require(condition, message):
@@ -273,11 +315,15 @@ def verify(directory: Path, *, replay=False) -> dict:
     checks += ["Números comunes: entrada invariante en X4/X5/X7/velocidad; mismos I1 en X5."]
     replays = []
     if replay:
+        code_path = directory / CODE_DIGESTS
+        code_digests = (
+            json.loads(code_path.read_text(encoding="utf-8")) if code_path.exists() else {}
+        )
         for name, digest in manifest["source_sha256"].items():
             # ANALYSIS_ONLY (capacity.py): análisis, no participa en las réplicas.
             if name.startswith("src/") and name not in ANALYSIS_ONLY:
                 require(
-                    model_digest(ROOT / name) == digest,
+                    same_model(ROOT / name, name, digest, code_digests),
                     f"Modelo distinto del cálculo original: {name}",
                 )
         for scenario, raw in configs.items():
@@ -317,6 +363,8 @@ def verify(directory: Path, *, replay=False) -> dict:
         for name in FILES
     }
     inputs["manifest.json"] = hashlib.sha256((directory / "manifest.json").read_bytes()).hexdigest()
+    if (directory / CODE_DIGESTS).exists():
+        inputs[CODE_DIGESTS] = hashlib.sha256((directory / CODE_DIGESTS).read_bytes()).hexdigest()
     return dict(
         checks=checks,
         replicas=len(kpis),
@@ -357,7 +405,8 @@ def render_report(result: dict) -> str:
     if result["replays"]:
         lines += [
             "Código de simulación/KPIs coincidente por SHA-256 con la campaña "
-            "(se excluye capacity.py, comprobación analítica independiente), "
+            "(se excluye capacity.py, comprobación analítica independiente), o con la "
+            f"huella del código sin comentarios ni docstrings de `{CODE_DIGESTS}`, "
             "normalizando CRLF a LF "
             "para permitir la conversión de finales de línea de Git en Windows. "
             "Una réplica por escenario, comprobada individualmente: IDs 0..N−1 sin duplicados, "
@@ -422,7 +471,7 @@ def main(argv=None) -> int:
     except (ValueError, KeyError, FileNotFoundError) as exc:
         parser.error(str(exc))
     args.output.write_text(report, encoding="utf-8")
-    print(f"Verificación C correcta: {args.output}")
+    print(f"Verificación correcta: {args.output}")
     return 0
 
 

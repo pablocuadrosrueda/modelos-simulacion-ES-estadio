@@ -1,23 +1,10 @@
-"""Generación de espectadores y horas de llegada (E0, RF02).
+"""Generación de espectadores y horas de llegada (E0, RF02; memoria §3.1 y §4.3).
 
-Responsable: A.
-
-Memoria §3.1 (Fase A, pasos 1-2) y §4.3:
-
-* hora de llegada: se sortea la franja de 15 min con las probabilidades del
-  perfil activo y un instante uniforme dentro de ella (flujo ``"arrivals"``);
-* macrozona según ``zone_share``; puerta y bloque equiprobables dentro de la
-  macrozona (flujo ``"assignment"``);
-* grupo según ``groups.*.share`` (flujo ``"group"``);
-* velocidad Normal(1,45; 0,23) truncada en [0,6; 2,2] x factor del grupo
-  (flujo ``"speed"``);
-* distancia Uniforme(60, 180) m (flujo ``"distance"``).
-
-Cada atributo sale de su propio flujo y se sortea vectorizado para los N
-espectadores, de modo que cambiar un parámetro (p. ej. el perfil en X2) no
-desplaza los números de los demás atributos (números aleatorios comunes).
-Los espectadores se devuelven ordenados por hora de llegada: ``id`` crece con
-``t_arrival``.
+Franja de 15 min según el perfil activo e instante uniforme dentro de ella; macrozona,
+puerta, bloque, grupo, velocidad Normal(1,45; 0,23) truncada en [0,6; 2,2] × factor
+del grupo y distancia Uniforme(60, 180) m. Cada atributo sale de su propio flujo, así
+que cambiar un parámetro no desplaza los demás (números aleatorios comunes). Se
+devuelven ordenados por llegada: ``id`` crece con ``t_arrival``.
 """
 
 from __future__ import annotations
@@ -41,13 +28,8 @@ def sample_arrival_times(
 ) -> np.ndarray:
     """Devuelve ``n`` horas de llegada (min respecto al inicio), sin ordenar.
 
-    Para cada espectador se sortea la franja con las probabilidades del perfil y
-    un instante uniforme dentro de ella, ``[start_min, end_min)``.
-
-    Args:
-        profile: franjas del perfil activo (``config.active_profile``).
-        n: número de espectadores.
-        rng: generador del flujo ``"arrivals"``.
+    Sortea la franja con las probabilidades de ``profile`` (``config.active_profile``)
+    y un instante uniforme en ``[start_min, end_min)``; ``rng`` es el flujo ``"arrivals"``.
     """
     bins = _choice(rng, n, [b.prob for b in profile])
     start = np.array([b.start_min for b in profile])[bins]

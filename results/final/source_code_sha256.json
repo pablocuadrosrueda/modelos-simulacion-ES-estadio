@@ -1,0 +1,59 @@
+{
+  "note": "Huella del código sin comentarios ni docstrings (AST canónico), calculada sobre el código original con el que se generó la campaña.",
+  "src/sanmames/__init__.py": {
+    "sha256": "a831f4f2ec89c4919047bd896874a588709b212c7b74c8ad0c9bf5c014c9e080",
+    "code_sha256": "a172ce99f96959a546e06dfce221aee5f60f003919827ec320cbaa66177dcf04"
+  },
+  "src/sanmames/analysis.py": {
+    "sha256": "7119d86d742ff8693c91fac356092881932a1b0835b435356e67af93601ef6f9",
+    "code_sha256": "2d6a0fdc0f885d9eb1f54aed3307d8a3afabc731b78a78c6d47cd7745e5c51b7"
+  },
+  "src/sanmames/arrivals.py": {
+    "sha256": "89b6660cde0a3812c91146a2636020b42b691a089d03fc40f5ec87558f904746",
+    "code_sha256": "32a9abaf79af433a70d47362e0d4071f3d6d0286fd738f69c4c0b99ded3a53f9"
+  },
+  "src/sanmames/config.py": {
+    "sha256": "1ccfa3d9cdfa3de944c4396a8b3997840c482b22c71c5e89b06bb5460a0ed8da",
+    "code_sha256": "bb013a7cb4086fe896e993954e72da71051d90ebfd20f11d945ce33eb0ee6b51"
+  },
+  "src/sanmames/emergency.py": {
+    "sha256": "db35ec4c0cf51139719533c1f21dba3fce5edd01ae89bdafca68448f3f0d5420",
+    "code_sha256": "97a273da94eb889cd736234528418263cc5e8463dd6aff81b951e60acf77050b"
+  },
+  "src/sanmames/entities.py": {
+    "sha256": "e29ff4340cc187ab990dc28aaa6f4866d41db2d777e9d4a442e3ad0cb5b1102b",
+    "code_sha256": "7b159fc1f61f004f893c67a28c545a528e958b9ed375e27415bda2124636640b"
+  },
+  "src/sanmames/entry.py": {
+    "sha256": "eda10e1ef5c4305eb0b8dbfddf4d89f81bc07f0796931e1d2ef9ba708a630cda",
+    "code_sha256": "84aa2240523bd4c3a41b56a7000a05ae29864da9d5c6e1be4d9b7bad04c0952b"
+  },
+  "src/sanmames/exit.py": {
+    "sha256": "9a00d61b40dc4df648ba04beb99c65c94b06c754beaaa4c65e00b044fcacd786",
+    "code_sha256": "4263c1a661a4d515349e0f3666b413a59ccb84bc338ff420c540c49c7d639f11"
+  },
+  "src/sanmames/experiments.py": {
+    "sha256": "79005c06136108151a9dcf7b543b72c3cd449b80866b67a6b0c724283bd2dfc7",
+    "code_sha256": "3e782c189774c03542317b5fc115f3aec88b6e45fba513d17024ddb669e19bd5"
+  },
+  "src/sanmames/incidents.py": {
+    "sha256": "2815ef49842072c70daaf39c275db595cdeb7dca83b47ef65c7b5d10f47eeecd",
+    "code_sha256": "925b56d426b8caca6a31f2fbc9ba91c9d8bdb7821166d7e5cf2aa052bb0f8c24"
+  },
+  "src/sanmames/metrics.py": {
+    "sha256": "6be27f0644477fa9732b02d975bc6e301f4691087fe169e10e38779537ebbe6c",
+    "code_sha256": "a3ac6c504f16cf325541f591a5a8f468f874ea27811ac993ef014a02daeb36fb"
+  },
+  "src/sanmames/rng.py": {
+    "sha256": "3dc21d6c0d3c8902f808a7a9eb643a59b2a42bde0b87876a1d59dad6dacd2cc7",
+    "code_sha256": "a5c7b6e4cba1995d6b6903f5f6cf4896c82c1bbd4e8e42f0da485a71f989f32c"
+  },
+  "src/sanmames/runner.py": {
+    "sha256": "067aed67d05d16335fd34d2cc792ee0b945b007e20e50b8e085613fb66f3069c",
+    "code_sha256": "25f1894e03e0ff3cbe0d4cfcc769e906e93d14c668fa2467b4a60a9cfc201e9f"
+  },
+  "src/sanmames/stadium.py": {
+    "sha256": "3c6726e222b2b706ab0fe50b48e5d20b653c3036c9178cfb4fc786b1a539dad7",
+    "code_sha256": "e2e9c4c1bfb8e4d98b6b2c08d5841f4bcaa5ebeb3c08c58e64c2a280a73d7301"
+  }
+}

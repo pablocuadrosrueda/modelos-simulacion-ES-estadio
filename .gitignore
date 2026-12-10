@@ -13,6 +13,7 @@ results/*
 results/final/*
 !results/final/*.csv
 !results/final/manifest.json
+!results/final/source_code_sha256.json
 !results/final/pilot/
 results/final/pilot/*
 !results/final/pilot/*.csv

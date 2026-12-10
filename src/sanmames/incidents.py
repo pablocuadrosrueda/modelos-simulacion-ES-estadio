@@ -1,27 +1,10 @@
-"""Incidencias I1 (conflicto por asiento) e I4 (cierre de puerta).
+"""Incidencias I1 (conflicto por asiento) e I4 (cierre de puerta); memoria §3.2.
 
-Responsable: B. (I2 e I3 viven en ``entry.py``, responsable A; ver
-``docs/DECISIONES.md``.)
-
-Memoria §3.2:
-
-* I1: al llegar al asiento, con prob. ``seat_conflict.prob`` (0,5 %; 1 % en
-  X5) hay conflicto. El espectador retiene su plaza de vomitorio, pide un
-  acomodador de su macrozona (FIFO) y la resolución dura Triangular(1, 3, 10)
-  min (flujo ``"seat_conflict"``).
-* I4: la puerta ``gate`` de ``zone`` se cierra en ``start_min`` durante
-  ``duration_min``. Cambia ``EntryResources.gate_open`` y dispara
-  ``reopen_event`` al reabrir. Quien espera ese evento se reanuda en orden de
-  registro (D13). Tras dispararlo se pone un evento nuevo sin disparar, por si
-  la puerta vuelve a cerrarse.
-
-Números aleatorios comunes en I1 (D17, D21): la ocurrencia y la duración del
-conflicto son de cada espectador. :func:`sample_seat_conflicts` las sortea de una
-vez para los ``n_spectators`` (lo llama ``stadium.build_stadium_resources`` en
-E0) y el espectador ``id`` usa su posición. Al subir ``prob`` (0,5 % -> 1 %), el
-conjunto de quien tiene conflicto crece y conserva a los anteriores.
-
-Todas las incidencias se registran con :func:`log_incident`.
+I1: al llegar al asiento hay conflicto con prob. ``seat_conflict.prob``; el espectador
+retiene su plaza de vomitorio y un acomodador de su macrozona lo resuelve en
+Triangular(1, 3, 10) min. Ocurrencia y duración se sortean en E0 por espectador, así que
+son las mismas en todos los escenarios. I4: la puerta se cierra en ``start_min`` durante
+``duration_min`` y al reabrir quien espera sigue en orden de llegada. I2 e I3, en ``entry``.
 """
 
 from __future__ import annotations
@@ -48,7 +31,7 @@ def log_incident(ctx: SimContext, incident: Incident) -> Incident:
 def sample_seat_conflicts(
     params: SeatConflictParams, n: int, rng: np.random.Generator
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Sorteo de I1 para ``n`` espectadores (D21), del flujo ``"seat_conflict"``.
+    """Sorteo de I1 para ``n`` espectadores, del flujo ``"seat_conflict"``.
 
     Devuelve ``(u, resolution_s)``: ``u`` ~ Uniforme(0, 1), de modo que hay
     conflicto si ``u < prob``, y la duración de la resolución en segundos ~
@@ -63,7 +46,7 @@ def sample_seat_conflicts(
 def has_seat_conflict(spectator: Spectator, ctx: SimContext) -> bool:
     """¿Encuentra el espectador su asiento ocupado (I1)?
 
-    No sortea: compara su número ``u`` de E0 con ``seat_conflict.prob`` (D21).
+    No sortea: compara su número ``u`` de E0 con ``seat_conflict.prob``.
     Con la incidencia desactivada, siempre ``False``.
     """
     params = ctx.config.incidents.seat_conflict
@@ -76,12 +59,9 @@ def has_seat_conflict(spectator: Spectator, ctx: SimContext) -> bool:
 def seat_conflict(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, None]:
     """Sub-proceso SimPy de resolución de un conflicto (I1).
 
-    Se invoca con ``yield from`` desde ``stadium.seating_process`` mientras el
-    espectador retiene la plaza del vomitorio. Marca ``conflict = True``,
-    registra una incidencia ``I1`` (``resource`` = bloque, p. ej. ``"A-B3"``,
-    con ``spectator_id``), pide un acomodador de su macrozona (FIFO), lo retiene
-    durante su tiempo de resolución y fija ``t_end`` al soltarlo. ``t_end -
-    t_start`` incluye la espera al acomodador.
+    Se invoca desde ``stadium.seating_process`` mientras el espectador retiene la plaza
+    del vomitorio: registra la incidencia, pide un acomodador de su macrozona (FIFO) y lo
+    retiene durante la resolución. ``t_end - t_start`` incluye la espera al acomodador.
     """
     env = ctx.env
     assert ctx.stadium is not None, "build_stadium_resources debe ejecutarse antes (E0)"
@@ -105,14 +85,9 @@ def seat_conflict(spectator: Spectator, ctx: SimContext) -> Generator[Any, Any, 
 def gate_closure_process(ctx: SimContext) -> Generator[Any, Any, None]:
     """Proceso SimPy que cierra y reabre la puerta configurada (I4).
 
-    Si ``incidents.gate_closure.enabled`` es falso no hace nada. Si no, espera
-    hasta ``start_min``, cierra la puerta (``gate_open = False``) y registra una
-    incidencia ``I4`` con ``resource = "A-G1"``; tras ``duration_min`` la reabre,
-    fija ``t_end`` y dispara ``reopen_event`` de esa puerta, que sustituye por
-    uno nuevo sin disparar. ``run_replica`` lo lanza en E0.
-
-    Raises:
-        ValueError: si ``start_min`` ya ha pasado al lanzar el proceso.
+    Si está activa, cierra la puerta en ``start_min`` y registra la incidencia; tras
+    ``duration_min`` la reabre y dispara ``reopen_event``, que sustituye por uno nuevo.
+    Lanza ``ValueError`` si ``start_min`` ya ha pasado.
     """
     gc = ctx.config.incidents.gate_closure
     if not gc.enabled:
