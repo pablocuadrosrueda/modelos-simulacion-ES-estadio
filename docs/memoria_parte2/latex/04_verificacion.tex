@@ -74,7 +74,7 @@ dispersión entre espectadores ni un límite que todos los partidos respeten.
 
 \paragraph{Diferencias emparejadas.} Para cada semilla común se calcula
 $D_r = Y_{\text{alternativa},r} - Y_{\text{referencia},r}$ y se aplica la misma
-fórmula a los $D_r$; $n$ es el número de parejas, que puede ser menor que el
+fórmula a los $D_r$ (intervalo t emparejado, \emph{paired-t}); $n$ es el número de parejas, que puede ser menor que el
 tamaño de una de las muestras. Restar las medias de dos muestras completas no da
 el mismo estimador. Las referencias son X0 para X1--X4 y S1, 6 acomodadores para
 X5, sin redirección para X6 y todas las salidas para X7. Una diferencia negativa
@@ -119,7 +119,7 @@ espera de X0 semilla a semilla (apartado~\ref{sec:reproducibilidad}) y por eso
 comparten su tamaño y precisión. El antiguo piloto de X6 con el cierre en
 $t=+20$ es histórico y no se mezcla con la campaña.
 
-\subsection{Conservación, orden temporal y capacidad}
+\subsection{Conservación, orden temporal y capacidad}\label{sec:conservacion}
 
 \begin{itemize}
   \item \textbf{Conservación.} Las pruebas automáticas comprueban que cada
@@ -140,7 +140,7 @@ Las tablas agregadas de la campaña no permiten reconstruir cada transición de 
 2.965 réplicas; esa evidencia procede de la auditoría hecha al simular, de las
 pruebas automáticas y de las reproducciones individuales.
 
-\subsection{Capacidad de los tornos}
+\subsection{Capacidad de los tornos}\label{sec:capacidad}
 
 La Parte 1 estimó la capacidad real de un torno en 13,6~pers/min: servicio medio
 de $4 + 0{,}03\times 10 = 4{,}3$~s con la relectura, y un 97,4~\% del tiempo
@@ -234,7 +234,7 @@ X1 (2 tornos) & 30 & 1,40 & 3,826 & 4,016 $\pm$ 0,078 & 11,764 $\pm$ 0,266 \\
     cola reparte mejor que el reparto igual que supone el fluido.
 \end{itemize}
 
-\subsection{Distribuciones de entrada}
+\subsection{Distribuciones de entrada}\label{sec:repartos}
 
 Se regeneraron, sin simular, los espectadores de las réplicas de X0 (180) y X2
 (138) con sus semillas, y se contrastaron con las proporciones de la Parte 1
@@ -286,7 +286,7 @@ Estas cifras miden solo el paso por las salidas. Los tiempos del partido complet
 y el reparto aleatorio del público; no se han ajustado parámetros para que ambos
 coincidan.
 
-\subsection{Casos límite}
+\subsection{Casos límite}\label{sec:limites}
 
 \begin{table}[htbp]
 \centering\small
@@ -364,3 +364,110 @@ y lo que predice la teoría de colas; no demuestra que reproduzca las colas real
 de San Mamés. El perfil de llegadas y los parámetros de las incidencias son
 hipótesis: la verificación muestra que el modelo los aplica bien, no que sean
 ciertos.
+
+\subsection{Síntesis de la verificación y la validación}\label{sec:vv}
+
+Las comprobaciones de esta sección se ordenan aquí por los tres niveles del
+modelo: el conceptual (la Parte 1), el lógico (sucesos, relaciones y
+estadísticos) y el de simulación (el programa). \emph{Verificar} es comprobar que
+la lógica se ha implementado correctamente; \emph{validar}, que el modelo es una
+representación creíble del sistema para el propósito del estudio. El modelo
+conceptual solo se valida; los otros dos se verifican y se validan.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Preguntas de verificación (V) y validación (Val) por nivel del modelo, y dónde se responden.}
+\label{tab:vv}
+\begin{tabularx}{\textwidth}{@{}p{1.2cm}p{5.4cm}Y@{}}
+\toprule
+ & Pregunta & Evidencia \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Modelo conceptual}}\\
+Val & ¿Contiene los elementos, sucesos y relaciones relevantes? &
+Entidades, eventos E0--E9 e I1--I4, variables y tabla de lo que queda fuera del
+modelo (Parte 1, §1.3 y §3--4); hipótesis que la Parte 1 no precisaba
+(tabla~\ref{tab:hipotesis}). \\
+Val & ¿Podrá responder a las cuestiones planteadas? &
+Mapeo de experimentos frente a preguntas (Parte 1, §5.2); P1--P8 se responden en
+la sección~\ref{sec:resultados}. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Modelo lógico}}\\
+V & ¿Están los sucesos representados correctamente? &
+Cada evento es un paso del proceso del espectador o un proceso auxiliar
+(sección~\ref{sec:modelo}); orden temporal de los instantes de cada espectador
+(apartado~\ref{sec:conservacion}). \\
+V & ¿Son correctas las fórmulas y las relaciones? &
+Conservación persona a persona (apartado~\ref{sec:conservacion}); capacidad
+analítica de los tornos (apartado~\ref{sec:capacidad}); intensidad de tráfico y
+espera fluida (apartado~\ref{sec:rho}); paso por las salidas
+(tabla~\ref{tab:salidas}). \\
+V & ¿Están bien formuladas las medidas estadísticas? &
+Definición de cada indicador dentro de la réplica (tabla~\ref{tab:indicadores});
+intervalos y diferencias emparejadas entre réplicas
+(apartado~\ref{sec:campana}). \\
+Val & ¿Incluye todos los elementos y relaciones del modelo conceptual? &
+Sección~\ref{sec:modelo}; todo lo que difiere de la Parte 1 se recoge con su
+motivo en la sección~\ref{sec:desviaciones}. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Modelo de simulación}}\\
+V & ¿Contiene el código todos los aspectos del modelo lógico? &
+Un módulo por fase del sistema; todos los parámetros en la configuración, que
+se valida al cargarla (sección~\ref{sec:modelo}). \\
+V & ¿Se calculan bien las estadísticas y las fórmulas? &
+Pruebas automáticas con indicadores e intervalos calculados a mano; repetición de
+una réplica por escenario con los 21 indicadores idénticos
+(apartado~\ref{sec:reproducibilidad}). \\
+V & ¿Tiene errores de codificación? &
+Pruebas automáticas de conservación, orden, capacidad y casos límite
+(apartados~\ref{sec:conservacion} y~\ref{sec:limites}); números aleatorios
+comunes comprobados entre escenarios. \\
+Val & ¿Es una representación válida del sistema real? ¿Reproduce su comportamiento? &
+Coincide con la comprobación previa de capacidad de la Parte 1 y con el ritmo por
+torno que esta toma de F2 (tabla~\ref{tab:validacion}). No hay datos reales de
+colas ni de salidas con los que compararlo (ver más abajo). \\
+Val & ¿Es creíble para los expertos del sistema? &
+No se ha podido consultar a personal del estadio. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Técnicas de verificación empleadas.} El programa está organizado en
+módulos, uno por fase del sistema (entrada, ubicación, salida y evacuación) más
+los de incidencias, indicadores y estadística. Las pruebas automáticas van
+de los módulos básicos (llegadas, tornos, vomitorios, salidas) a la réplica
+completa e incluyen casos pequeños sin aleatoriedad cuyo resultado se calcula a
+mano, además de condiciones extremas. Se comprueban relaciones de conservación
+(cada espectador está en un único estado en cada transición) y se comparan los
+resultados con modelos analíticos: capacidad de los tornos, intensidad de
+tráfico, modelo fluido de la cola y paso por las salidas. Las pruebas siguen
+a cada espectador transición a transición, lo que cumple el papel de una traza,
+y cada réplica de la campaña se audita al terminar: ningún espectador se pierde
+ni se duplica y todos acaban en un único estado final. No
+se ha usado animación, porque SimPy no la ofrece.
+
+\paragraph{Métodos de validación.} La comparación con el sistema real exigiría
+varias observaciones independientes de San Mamés (esperas, colas o tiempos de
+salida de varios partidos) para estimar con un intervalo de confianza la
+diferencia entre la media real y la del modelo. No se dispone de esos datos, así
+que este método no es aplicable y tampoco se ha podido calibrar el modelo. Los
+métodos basados en expertos (Delphi, test de Turing) tampoco se han aplicado,
+por no tener acceso a personal del estadio. La validación se apoya en lo que sí
+es posible:
+
+\begin{itemize}
+  \item \textbf{Validez aparente.} El modelo se construyó sobre un estudio
+    reciente de los tornos de San Mamés (F2), la tasa de paso de la normativa
+    británica (F5), la referencia de evacuación de 8~minutos (F6) y la teoría de
+    colas.
+  \item \textbf{Validación de las suposiciones.} Los repartos de entrada siguen
+    las proporciones de la Parte 1 (apartado~\ref{sec:repartos}), y el análisis
+    de sensibilidad (sección~\ref{sec:sensibilidad}) mide cuánto cambian las
+    conclusiones con los parámetros más inciertos.
+  \item \textbf{Casos extremos.} El modelo se comporta como predice la teoría con
+    los tornos saturados, con capacidad sobrada y con recursos casi ilimitados
+    (tabla~\ref{tab:limites}).
+\end{itemize}
+
+En consecuencia, el modelo se considera válido para el propósito con que se
+planteó: comparar escenarios entre sí con la misma demanda. No lo es para
+predecir valores absolutos de las colas o de la salida en San Mamés.

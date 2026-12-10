@@ -2,7 +2,7 @@
 
 _Última actualización: 2026-11-25. **Inc0–Inc6 completos.** La memoria de la
 Parte 2 está integrada y lista en `docs/memoria_parte2/Memoria_Parte2.pdf`
-(26 páginas, fuente LaTeX en `docs/memoria_parte2/latex/`); qué se entrega y cómo
+(27 páginas, fuente LaTeX en `docs/memoria_parte2/latex/`); qué se entrega y cómo
 reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 11 de diciembre de
 2026; defensa: 14 o 17 de diciembre._
 

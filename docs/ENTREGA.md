@@ -7,7 +7,7 @@ diciembre de 2026; defensa: 14 o 17 de diciembre.
 
 | Elemento | Dónde | Notas |
 |---|---|---|
-| Memoria de la Parte 2 (PDF) | `docs/memoria_parte2/Memoria_Parte2.pdf` | 26 páginas. Compilada desde la fuente LaTeX |
+| Memoria de la Parte 2 (PDF) | `docs/memoria_parte2/Memoria_Parte2.pdf` | 27 páginas. Compilada desde la fuente LaTeX |
 | Fuente de la memoria | `docs/memoria_parte2/latex/` | `main.tex` y un `.tex` por sección. Las figuras se leen de `results/figures` |
 | Memoria de la Parte 1 | `docs/Memoria_San_Mames-2.pdf` | Sin cambios, por decisión del grupo: los cambios respecto a la especificación y su motivo se documentan en la sección 3 de la Parte 2 |
 | Código del modelo | `src/sanmames/`, `configs/`, `scripts/` | Python 3 + SimPy. Instrucciones en `README.md` |
