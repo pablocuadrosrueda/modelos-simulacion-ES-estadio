@@ -7,9 +7,10 @@ Chema pide preparar **solo su parte C**, para revisión e integración con A y B
 | [C1_metodo_estadistico_y_campana.md](C1_metodo_estadistico_y_campana.md) | Runner, indicadores, denominadores, IC, emparejamiento, precisión y campaña |
 | [C2_sensibilidad.md](C2_sensibilidad.md) | S1 y sus límites; figura y tabla de diferencias emparejadas |
 | [C3_conclusiones_y_limites.md](C3_conclusiones_y_limites.md) | Síntesis de P1–P8, cambios de diseño, límites y conclusión conjunta propuesta |
-| [Memoria_Parte2_C.pdf](Memoria_Parte2_C.pdf) | Versión de lectura de 11 páginas; no es la memoria conjunta definitiva |
 
-Los Markdown son las fuentes editables. El PDF incluye sus hashes SHA-256, tablas
+Los Markdown son las fuentes editables. El PDF de lectura de C (11 páginas) se
+retiró del repositorio al integrar la memoria conjunta, que lo sustituye
+(`Memoria_Parte2.pdf`); lo que sigue lo describe tal como era. Ese PDF incluía sus hashes SHA-256, tablas
 y tres paneles de sensibilidad separados para facilitar la lectura. Se ha
 maquetado con ReportLab y revisado página por página; las figuras del PDF usan
 los mismos contrastes de `results/final/comparisons.csv` que la figura S1.
@@ -60,10 +61,10 @@ print('Parejas:', len(d), 'Media y semianchura (min):', confidence_interval(d))
 PY
 ```
 
-Para revisar el PDF en macOS:
+Para revisar la memoria conjunta en macOS:
 
 ```bash
-open docs/memoria_parte2/Memoria_Parte2_C.pdf
+open docs/memoria_parte2/Memoria_Parte2.pdf
 ```
 
 Verificación de tablas sin simular ni sobrescribir la evidencia histórica:

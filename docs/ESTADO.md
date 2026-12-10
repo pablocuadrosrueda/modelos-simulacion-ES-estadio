@@ -2,7 +2,7 @@
 
 _Última actualización: 2026-11-25. **Inc0–Inc6 completos.** La memoria de la
 Parte 2 está integrada y lista en `docs/memoria_parte2/Memoria_Parte2.pdf`
-(27 páginas, fuente LaTeX en `docs/memoria_parte2/latex/`); qué se entrega y cómo
+(28 páginas, fuente LaTeX en `docs/memoria_parte2/latex/`); qué se entrega y cómo
 reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 11 de diciembre de
 2026; defensa: 14 o 17 de diciembre._
 
@@ -224,8 +224,8 @@ T6.3 cerrada (ver «Estado final»). Queda revisar el PDF, entregar y preparar l
 defensa.
 
 * T6.3 parte C (hecho; PR #36): `C1_metodo_estadistico_y_campana.md`,
-  `C2_sensibilidad.md` y `C3_conclusiones_y_limites.md`, con un PDF de lectura
-  (`Memoria_Parte2_C.pdf`). Contraste adicional para P7 (X6 con redirección
+  `C2_sensibilidad.md` y `C3_conclusiones_y_limites.md` (su PDF de lectura se
+  retiró al integrar la memoria conjunta). Contraste adicional para P7 (X6 con redirección
   menos X0): +0,04989 ± 0,00346 min, 180 parejas.
 * T6.3 parte B (hecho; PR #35): `B1`, `B2` y `B3` en `docs/memoria_parte2/`,
   redactados como texto final.

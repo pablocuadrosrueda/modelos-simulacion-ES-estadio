@@ -261,8 +261,7 @@ pone en `main.tex` (`\fechaentrega`).
 
 #### Aportación C
 
-[Fuentes editables e integración](docs/memoria_parte2/LEEME_C.md) y
-[PDF de lectura](docs/memoria_parte2/Memoria_Parte2_C.pdf). Incluye método,
+[Fuentes editables e integración](docs/memoria_parte2/LEEME_C.md). Incluye método,
 campaña, sensibilidad y conclusiones; se integra con A y B. El texto de C no
 cierra la revisión de la memoria conjunta. Las cifras proceden de T5.3 y no se
 han repetido ni ampliado sus simulaciones para redactar esta aportación.
