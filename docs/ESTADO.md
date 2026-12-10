@@ -3,7 +3,7 @@
 _Última actualización: 2026-11-25. **Inc0–Inc6 completos.** La memoria de la
 Parte 2 está integrada y lista en `docs/memoria_parte2/Memoria_Parte2.pdf`
 (26 páginas, fuente LaTeX en `docs/memoria_parte2/latex/`); qué se entrega y cómo
-reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 12 de diciembre de
+reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 11 de diciembre de
 2026; defensa: 14 o 17 de diciembre._
 
 ## Estado final
@@ -17,10 +17,11 @@ reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 12 de diciembre de
   no se ha comprobado en la fuente F2; la memoria lo declara como limitación.
 * **Pendientes manuales (fuera del repo):**
   1. Revisión del PDF por el usuario antes de entregarlo.
-  2. Corrección de la Parte 1 según la sección 3 de la memoria (ρ de X2 = 0,81 y
-     cierre en t = −30 min), si el guion lo pide. El PDF de la Parte 1 no se ha
-     modificado.
-  3. Entrega (12 de diciembre de 2026) y preparación de la defensa.
+  2. Entrega (11 de diciembre de 2026) y preparación de la defensa.
+* **Parte 1:** no se modifica (decisión del grupo, 2026-12-10). Los cambios
+  respecto a la especificación (ρ de X2 = 0,81, cierre de X6 en t = −30 min, X5
+  con 9 acomodadores, tamaño de réplicas) y su motivo quedan en la sección 3 de
+  la memoria de la Parte 2.
 
 ## Hecho
 
@@ -219,8 +220,8 @@ la protección de `main` exigiendo esos checks.
 
 ## Siguiente paso
 
-T6.3 cerrada (ver «Estado final»). Queda revisar el PDF, corregir la Parte 1 si
-procede, entregar y preparar la defensa.
+T6.3 cerrada (ver «Estado final»). Queda revisar el PDF, entregar y preparar la
+defensa.
 
 * T6.3 parte C (hecho; PR #36): `C1_metodo_estadistico_y_campana.md`,
   `C2_sensibilidad.md` y `C3_conclusiones_y_limites.md`, con un PDF de lectura
@@ -307,7 +308,7 @@ punto 1, con las 180 semillas; ver aviso de B a A).
   2 skipped), `make docs-check` y `verify_results.py --replay` correctos.
 * Pendientes manuales: fecha de entrega en la portada (`\fechaentrega`) y la
   limitación F2 (declarada, no comprobable con el repo).
-* T6.3 `hecho`: fecha de portada puesta (12 de diciembre de 2026); sin `\pend` en la memoria.
+* T6.3 `hecho`: fecha de portada puesta (11 de diciembre de 2026); sin `\pend` en la memoria.
 
 ## Reparto
 

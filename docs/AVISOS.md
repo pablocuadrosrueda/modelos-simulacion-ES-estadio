@@ -20,7 +20,7 @@ Reglas:
 * **T6.3 cerrada; D23 decidida** (rol A, comunicada a B y C; motivo y limitación
   en `docs/DECISIONES.md`).
 * **Memoria** en `docs/memoria_parte2/Memoria_Parte2.pdf` (26 páginas, fecha de
-  entrega 12 de diciembre de 2026). Qué se entrega y cómo reproducirlo:
+  entrega 11 de diciembre de 2026). Qué se entrega y cómo reproducirlo:
   `docs/ENTREGA.md`.
 * **B:** redondeo en B3: la entrada tardía con 6 acomodadores es 7,19 %, no 7,20 %
   (la memoria usa 7,19).

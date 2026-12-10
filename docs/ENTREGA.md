@@ -1,6 +1,6 @@
 # Entrega de la Parte 2
 
-Qué se entrega, dónde está y cómo reproducirlo. Entrega de la memoria: 12 de
+Qué se entrega, dónde está y cómo reproducirlo. Entrega de la memoria: 11 de
 diciembre de 2026; defensa: 14 o 17 de diciembre.
 
 ## Qué se entrega
@@ -9,7 +9,7 @@ diciembre de 2026; defensa: 14 o 17 de diciembre.
 |---|---|---|
 | Memoria de la Parte 2 (PDF) | `docs/memoria_parte2/Memoria_Parte2.pdf` | 26 páginas. Compilada desde la fuente LaTeX |
 | Fuente de la memoria | `docs/memoria_parte2/latex/` | `main.tex` y un `.tex` por sección. Las figuras se leen de `results/figures` |
-| Memoria de la Parte 1 | `docs/Memoria_San_Mames-2.pdf` | Sin cambios; las correcciones están en la sección 3 de la Parte 2 |
+| Memoria de la Parte 1 | `docs/Memoria_San_Mames-2.pdf` | Sin cambios, por decisión del grupo: los cambios respecto a la especificación y su motivo se documentan en la sección 3 de la Parte 2 |
 | Código del modelo | `src/sanmames/`, `configs/`, `scripts/` | Python 3 + SimPy. Instrucciones en `README.md` |
 | Tests | `tests/` | `make check` (lint + pytest) |
 | Datos definitivos | `results/final/` | 2.965 réplicas de 19 escenarios: tablas agregadas y `manifest.json` con commit, configs, versiones y semillas |
@@ -54,12 +54,9 @@ make check                                     # lint + tests
 ## Pendientes manuales antes de entregar
 
 1. **Revisar el PDF** antes de entregarlo. La fecha de la portada ya está
-   puesta (12 de diciembre de 2026, `\fechaentrega` en `main.tex`) y no queda
+   puesta (11 de diciembre de 2026, `\fechaentrega` en `main.tex`) y no queda
    ningún texto en rojo.
-2. **Corregir la Parte 1** según la sección 3 de la memoria (ρ de X2 = 0,81 y
-   cierre en t = −30 min), si el guion lo pide; el PDF de la Parte 1 no se ha
-   modificado.
-3. **Fuente F2.** La memoria contrasta el ritmo por torno con la cifra que la
+2. **Fuente F2.** La memoria contrasta el ritmo por torno con la cifra que la
    Parte 1 atribuye a F2 (15 pers/min) y lo declara como limitación: no se ha
    comprobado en el artículo original. Si alguien tiene el artículo, se puede
    confirmar y retirar la limitación.
