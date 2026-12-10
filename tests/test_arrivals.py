@@ -1,4 +1,4 @@
-"""Generación de espectadores y llegadas (arrivals.py, T1.1)."""
+"""Generación de espectadores y llegadas (arrivals.py)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""T2.8: indicadores por grupo, conflictos y cola de la puerta realmente usada."""
+"""Indicadores por grupo, conflictos y cola de la puerta realmente usada."""
 
 from __future__ import annotations
 

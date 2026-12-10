@@ -1,4 +1,4 @@
-"""Ubicación sin conflictos: vomitorios y asiento (stadium.py, T1.3)."""
+"""Ubicación sin conflictos: vomitorios y asiento (stadium.py)."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def test_build_stadium_resources(base_config: Config) -> None:
 
 
 def test_vomitory_times_common_random_numbers() -> None:
-    """D18: el tiempo de paso de cada espectador no depende del escenario."""
+    """El tiempo de paso de cada espectador no depende del escenario."""
     a = make_ctx(load_config(overrides={**MINI_OVERRIDES, "turnstiles_per_gate": 2}), seed=7)
     b = make_ctx(load_config(overrides={**MINI_OVERRIDES, "turnstiles_per_gate": 4}), seed=7)
     np.testing.assert_array_equal(a.stadium.vomitory_pass_s, b.stadium.vomitory_pass_s)

@@ -1,13 +1,8 @@
 """Comprobación previa de capacidad (memoria §4.3), sin simulación.
 
-Responsable: A (T2.1).
-
-Cálculos analíticos a partir de una :class:`~sanmames.config.Config`, para
-contrastar el modelo con la memoria y servir de referencia a la verificación
-por simulación (``docs/VERIFICACION.md``). Todo sale de la configuración: no
-hay números del modelo en el código.
-
-Unidades: segundos para tiempos de servicio y paso, personas/min para ritmos.
+Cálculos analíticos a partir de una :class:`~sanmames.config.Config` para
+contrastar el modelo con la memoria y con la simulación. Todo sale de la
+configuración. Unidades: segundos para servicio y paso, personas/min para ritmos.
 """
 
 from __future__ import annotations
@@ -24,7 +19,7 @@ def mean_service_s(config: Config, *, with_read_failure: bool | None = None) -> 
     """Servicio medio por persona en el torno, E[S] (s).
 
     Triangular(``service_time_s``) más, si I2 cuenta, ``prob × media(extra_s)``
-    (la relectura ocupa el torno, D26). Por defecto I2 cuenta si está activa.
+    (la relectura ocupa el torno). Por defecto I2 cuenta si está activa.
     """
     rf = config.incidents.read_failure
     use_rf = rf.enabled if with_read_failure is None else with_read_failure
@@ -35,8 +30,8 @@ def mean_service_s(config: Config, *, with_read_failure: bool | None = None) -> 
 def turnstile_availability(config: Config, *, with_failures: bool | None = None) -> float:
     """Fracción del tiempo que un torno funciona: ``mtbf / (mtbf + media reparación)``.
 
-    Coherente con D22 (el tiempo entre fallos se mide en funcionamiento). Vale 1
-    si I3 no cuenta. Por defecto I3 cuenta si está activa.
+    El tiempo entre fallos se mide en funcionamiento. Vale 1 si I3 no cuenta. Por defecto
+    I3 cuenta si está activa.
     """
     tf = config.incidents.turnstile_failure
     use_tf = tf.enabled if with_failures is None else with_failures
@@ -112,7 +107,7 @@ def zone_exit_time_min(
 
 
 # =============================================================================
-# Modelo fluido de una puerta (T6.2)
+# Modelo fluido de una puerta
 # =============================================================================
 #
 # Aproximación determinista de la cola: llegadas y servicios como caudales
@@ -129,12 +124,10 @@ def fluid_waits(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Cola fluida FIFO en una rejilla uniforme ``t`` (min).
 
-    ``arrival_rate[i]`` y ``service_rate[i]`` son caudales (pers/min) en
-    ``[t[i], t[i+1])``. Devuelve ``(cola, espera)``: personas en cola al inicio de
-    cada paso y minutos que espera quien llega en ese instante (hasta que la
-    salida acumulada alcanza su llegada acumulada). La capacidad puede ser 0 (puerta
-    cerrada). Si la cola no se vacía antes del final de la rejilla, la espera de
-    los últimos es ``inf``.
+    ``arrival_rate[i]`` y ``service_rate[i]`` son caudales (pers/min) en ``[t[i], t[i+1])``;
+    la capacidad puede ser 0 (puerta cerrada). Devuelve ``(cola, espera)``: personas en
+    cola al inicio de cada paso y minutos que espera quien llega entonces (``inf`` si la
+    cola no se vacía antes del final de la rejilla).
     """
     t = np.asarray(t, dtype=float)
     lam = np.asarray(arrival_rate, dtype=float)
@@ -189,10 +182,9 @@ def fluid_entry_wait(config: Config, *, tail_min: float = 120.0) -> dict[str, fl
 def fluid_closure_wait(config: Config, *, redirect: bool, tail_min: float = 120.0) -> float:
     """Espera media fluida (min) de quien llega a la puerta cerrada durante el cierre I4.
 
-    Sin redirección la puerta tiene capacidad 0 durante ``duration_min`` y la cola
-    acumulada se atiende después en orden (D13). Con redirección esas llegadas se
-    reparten por igual entre las demás puertas de la macrozona (equivale a «la de
-    menos cola» en el límite fluido, D23) y se mide su espera allí.
+    Sin redirección la puerta tiene capacidad 0 durante ``duration_min`` y su cola se
+    atiende después en orden; con redirección esas llegadas se reparten por igual entre
+    las demás puertas de la macrozona y se mide su espera allí.
     """
     gc = config.incidents.gate_closure
     t, lam = _gate_grid(config, tail_min)
@@ -213,11 +205,9 @@ def fluid_closure_wait(config: Config, *, redirect: bool, tail_min: float = 120.
 def busy_rate_per_turnstile(df: pd.DataFrame, config: Config, min_len: float = 5.0) -> float:
     """Servicios por torno y minuto observados en una réplica mientras hay cola.
 
-    Une por puerta usada los intervalos ``[t_arrival, t_start_control)`` con espera
-    y cuenta los fines de control dentro de los periodos de cola de ``min_len`` min
-    o más (en los cortos domina el efecto de borde: cada periodo acaba en un fin).
-    Con cola sostenida debe acercarse a :func:`capacity_per_turnstile_min`. NaN si
-    no hay periodos de cola largos.
+    Cuenta los fines de control dentro de los periodos de cola de ``min_len`` min o
+    más (en los cortos domina el efecto de borde). Con cola sostenida debe acercarse a
+    :func:`capacity_per_turnstile_min`; NaN si no hay periodos de cola largos.
     """
     done, busy = 0, 0.0
     for _, d in df.groupby(["zone", "gate_used"]):

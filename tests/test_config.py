@@ -155,7 +155,7 @@ def test_raw_keeps_merged_dict() -> None:
 
 
 def test_gate_closure_starts_in_peak_hour(base_config: Config) -> None:
-    """D31: P7 habla de un cierre «en hora punta»; el cierre debe caer en la franja más cargada."""
+    """P7 habla de un cierre «en hora punta»; el cierre debe caer en la franja más cargada."""
     gc = base_config.incidents.gate_closure
     profile = base_config.active_profile
 

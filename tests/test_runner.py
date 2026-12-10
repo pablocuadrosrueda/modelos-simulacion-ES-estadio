@@ -1,4 +1,4 @@
-"""Integración real de llegadas, tornos y asientos (T1.4)."""
+"""Integración real de llegadas, tornos y asientos."""
 
 from __future__ import annotations
 

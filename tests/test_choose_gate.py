@@ -1,4 +1,4 @@
-"""I4 · elección de puerta y redirección ante el cierre (entry.choose_gate, T2.7)."""
+"""I4 · elección de puerta y redirección ante el cierre (entry.choose_gate)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""I2 · fallo de lectura en el torno (entry.py, T2.2)."""
+"""I2 · fallo de lectura en el torno (entry.py)."""
 
 from __future__ import annotations
 
@@ -159,7 +159,7 @@ def test_frequency_and_extra_distribution() -> None:
     assert ex.mean() == pytest.approx(10.0, abs=0.1)
 
 
-# -- números aleatorios comunes (D26) -------------------------------------------
+# -- números aleatorios comunes -------------------------------------------------
 
 
 def test_set_grows_with_prob_and_extra_is_common() -> None:

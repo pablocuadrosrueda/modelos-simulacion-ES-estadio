@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
         path = find_experiment_file(args.name)
         kpis = run_experiment(str(path), args.reps, base_seed=args.seed)
     except NotImplementedError as exc:
-        print(f"Aún no implementado: {exc}. Ver docs/TAREAS.md.", file=sys.stderr)
+        print(f"Aún no implementado: {exc}.", file=sys.stderr)
         return 2
     except (FileNotFoundError, ValueError) as exc:
         parser.error(str(exc))

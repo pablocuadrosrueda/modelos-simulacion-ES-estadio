@@ -1,4 +1,4 @@
-"""T6.2 C: detectar tablas incoherentes, sin volver a simular toda la campaña."""
+"""Detecta tablas incoherentes sin volver a simular toda la campaña."""
 
 import ast
 import hashlib
@@ -44,7 +44,7 @@ def test_final_campaign_verifies_and_inputs_are_unchanged(verifier, campaign):
     assert verifier.main(["--data", str(campaign), "--output", str(output)]) == 0
     report = output.read_text(encoding="utf-8")
     assert "No ejecutada" in report
-    assert "Pendiente de A y B" in report
+    assert "Evidencia existente y límites" in report
 
 
 @pytest.mark.parametrize(

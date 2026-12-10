@@ -1,4 +1,4 @@
-"""T6.2, rol C: audita tablas finales y reproduce una réplica por escenario."""
+"""Audita las tablas finales y reproduce una réplica por escenario."""
 
 from __future__ import annotations
 
@@ -23,12 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = ("kpis", "audit", "zones", "groups", "summary", "comparisons", "precision")
 KEYS = ["scenario", "seed"]
 # Ficheros de src/ con huella en el manifiesto que NO intervienen en la simulación
-# ni en los KPIs. capacity.py es un módulo de análisis (rol A, T2.1/T6.2): fórmulas
-# de capacidad y un modelo de cola fluido para contrastar la simulación con la
-# teoría. Ningún módulo que genera datos (config, rng, entities, arrivals, entry,
-# stadium, exit, emergency, incidents, runner, metrics, experiments) lo importa,
-# así que cambiarlo no puede alterar los resultados de T5.3. Exigir su huella
-# bloquearía la verificación por mejoras de análisis posteriores (PR #33).
+# ni en los KPIs. capacity.py es un módulo de análisis: fórmulas de capacidad y un
+# modelo de cola fluido para contrastar la simulación con la teoría. Ningún módulo
+# que genera datos lo importa, así que cambiarlo no altera los resultados y no se
+# exige su huella.
 ANALYSIS_ONLY = frozenset({"src/sanmames/capacity.py"})
 
 
@@ -68,12 +66,12 @@ def same_numbers(left, right, label):
 
 
 def verify(directory: Path, *, replay=False) -> dict:
-    """Falla ante inconsistencias; no escribe ni modifica los resultados de T5.3."""
+    """Falla ante inconsistencias; no escribe ni modifica los resultados de la campaña."""
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
     frames = {name: pd.read_csv(directory / f"{name}.csv") for name in FILES}
     kpis, audit = frames["kpis"], frames["audit"]
     require(list(kpis.columns) == ID_COLUMNS + KPI_COLUMNS, "Esquema de KPIs incompatible")
-    build_report(directory)  # Terminación, semillas, tamaños y precisión D34.
+    build_report(directory)  # Terminación, semillas, tamaños y precisión del IC.
     configs = {item["config"]["name"]: item["config"] for item in manifest["scenarios"]}
     require(set(kpis.scenario) == set(configs), "Escenarios distintos de las configs resueltas")
     checks = [f"Esquema, semillas y precisión: {len(kpis)} réplicas, {len(configs)} escenarios."]
@@ -333,10 +331,9 @@ def verify(directory: Path, *, replay=False) -> dict:
 
 def render_report(result: dict) -> str:
     lines = [
-        "# T6.2 · Verificación del rol C",
+        "# Verificación de los resultados",
         "",
-        "**Alcance:** integración del runner, KPIs y consistencia de los resultados definitivos. "
-        "No cierra la revisión de capacidad y supuestos de A y B.",
+        "**Alcance:** integración del runner, KPIs y consistencia de los resultados definitivos.",
         "",
         f"Campaña: {result['replicas']} réplicas, {result['scenarios']} escenarios. "
         f"Código del cálculo original: `{result['source_git_commit']}`.",
@@ -350,15 +347,16 @@ def render_report(result: dict) -> str:
     lines += [
         "",
         "La conservación de las 2.965 réplicas se comprueba con los recuentos agregados "
-        "y la auditoría realizada durante T5.3. Los CSV no contienen las trayectorias individuales "
-        "de toda la campaña; no permiten volver a demostrar cada transición por sí solos.",
+        "y la auditoría realizada durante la campaña. Los CSV no contienen las "
+        "trayectorias individuales de toda la campaña; no permiten volver a demostrar "
+        "cada transición por sí solos.",
         "",
         "## Reproducción desde las configs y semillas originales",
         "",
     ]
     if result["replays"]:
         lines += [
-            "Código de simulación/KPIs coincidente por SHA-256 con T5.3 "
+            "Código de simulación/KPIs coincidente por SHA-256 con la campaña "
             "(se excluye capacity.py, comprobación analítica independiente), "
             "normalizando CRLF a LF "
             "para permitir la conversión de finales de línea de Git en Windows. "
@@ -385,23 +383,13 @@ def render_report(result: dict) -> str:
         "`tests/test_emergency_integration.py`.",
         "- KPIs con cálculos manuales, NaN, denominadores y unidades: "
         "`tests/test_metrics*.py`; IC y emparejamiento: `tests/test_analysis.py`.",
-        "- Capacidad y referencias analíticas ya documentadas por A/B: "
-        "[VERIFICACION.md](VERIFICACION.md), `tests/test_capacity.py`, "
+        "- Capacidad y referencias analíticas: "
+        "`src/sanmames/capacity.py`, `tests/test_capacity.py`, "
         "`tests/test_exit.py` y `tests/test_emergency.py`.",
         "",
         "Esto aporta verificación interna y reproducibilidad. La validez externa sigue limitada "
-        "por la falta de datos completos de colas y salidas (ESPECIFICACION §6). Se comparan "
+        "por la falta de datos completos de colas y salidas. Se comparan "
         "escenarios; repetir la misma semilla no aporta una réplica estadística nueva.",
-        "",
-        "## Pendiente de A y B para cerrar T6.2",
-        "",
-        "- A: revisar la evidencia existente de carga con dos tornos (ρ>1), ritmo por torno "
-        "frente a F2 y capacidad de entrada; confirmar su vigencia para la memoria.",
-        "- B: revisar capacidad de vomitorios/acomodadores/salidas y referencias de evacuación; "
-        "confirmar supuestos y límites de sus módulos.",
-        "- Equipo: cerrar la validación conjunta. No hace falta repetir comprobaciones ya "
-        "aportadas si sus responsables confirman que siguen vigentes.",
-        "- T6.3: redactar la memoria usando T6.1 y la revisión conjunta de T6.2.",
         "",
         "## Reproducción",
         "",
@@ -426,7 +414,7 @@ def render_report(result: dict) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "results/final")
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/VERIFICACION_C_T6.2.md")
+    parser.add_argument("--output", type=Path, default=ROOT / "results/verificacion.md")
     parser.add_argument("--replay", action="store_true", help="Repite una réplica por escenario")
     args = parser.parse_args(argv)
     try:

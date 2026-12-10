@@ -1,6 +1,6 @@
-"""T5.1: piloto X0–X7, auditoría y análisis entre réplicas.
+"""Piloto X0–X7: auditoría y análisis entre réplicas.
 
-Uso: python scripts/run_pilot.py --reps 10 --output results/pilot
+Uso: python scripts/run_pilot.py --reps 10 --output results/nuevo_piloto
 """
 
 from __future__ import annotations
@@ -212,7 +212,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reps", type=int, default=10)
     parser.add_argument("--seed", type=int, default=DEFAULT_BASE_SEED)
-    parser.add_argument("--output", type=Path, default=ROOT / "results/pilot")
+    parser.add_argument("--output", type=Path, default=ROOT / "results/nuevo_piloto")
     args = parser.parse_args(argv)
     try:
         run_pilot(args.output, args.reps, args.seed)

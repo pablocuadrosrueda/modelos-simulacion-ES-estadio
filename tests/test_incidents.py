@@ -1,4 +1,4 @@
-"""Incidencias de B: registro (log_incident) e I4 cierre de puerta (incidents.py, T2.6)."""
+"""Incidencias: registro (log_incident) e I4 cierre de puerta (incidents.py)."""
 
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def test_reopen_event_fires_and_is_replaced() -> None:
 
 
 def test_waiters_resume_at_reopening_in_order() -> None:
-    """D13: quien espera la reapertura se reanuda al reabrir y en orden de llegada."""
+    """Quien espera la reapertura se reanuda al reabrir y en orden de llegada."""
     ctx = make_ctx(closure_config(start_min=20, duration_min=10))
     key = ("A", 1)
     resumed: list[tuple[int, float]] = []

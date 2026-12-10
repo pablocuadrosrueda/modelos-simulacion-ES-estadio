@@ -1,4 +1,4 @@
-"""T4.3: alarma desde el runner, interrupciones, conservación y KPIs de evacuación."""
+"""Alarma desde el runner, interrupciones, conservación y KPIs de evacuación."""
 
 from __future__ import annotations
 

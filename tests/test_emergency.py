@@ -1,4 +1,4 @@
-"""Evacuación de emergencia (emergency.py, T4.1) y salida bloqueada (T4.2)."""
+"""Evacuación de emergencia (emergency.py) y salida bloqueada."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def seated(i: int, distance_m: float = 60.0, speed_mps: float = 1.0, zone: str =
 
 
 def journey(sp: Spectator, ctx: SimContext):
-    """Lo que hará el runner en T4.3: recorrido normal y, si suena la alarma, evacuación."""
+    """Lo que hace el runner: recorrido normal y, si suena la alarma, evacuación."""
     try:
         yield from entry_process(sp, ctx)
         yield from seating_process(sp, ctx)

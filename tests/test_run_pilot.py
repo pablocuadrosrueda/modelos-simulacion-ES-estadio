@@ -1,4 +1,4 @@
-"""T5.1: lote reproducible pequeño, conservación y salidas estadísticas."""
+"""Piloto: lote reproducible pequeño, conservación y salidas estadísticas."""
 
 from __future__ import annotations
 

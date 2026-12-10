@@ -1,4 +1,4 @@
-"""Fase de entrada sin incidencias (entry.py, T1.2)."""
+"""Fase de entrada sin incidencias (entry.py)."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def test_single_spectator_no_wait(mini_config: Config) -> None:
 
 @pytest.mark.parametrize("t_arrival", [-89.8356, -89.6164, -89.3972])
 def test_no_wait_start_equals_arrival_exactly(mini_config: Config, t_arrival: float) -> None:
-    """Sin cola, t_start_control == t_arrival exacto (redondeo s <-> min, aviso de B)."""
+    """Sin cola, t_start_control == t_arrival exacto (redondeo s <-> min)."""
     ctx = make_ctx(mini_config)
     sp = make_spectator(0, t_arrival)
     run_entry(ctx, [sp])
@@ -197,7 +197,7 @@ def test_entry_deterministic(mini_config: Config) -> None:
     assert run(5) != run(6)
 
 
-# -- prioridad no expulsiva (X3, T2.4) -------------------------------------
+# -- prioridad no expulsiva (X3) -------------------------------------------
 
 PRIORITY_OVERRIDES = {
     **MINI_OVERRIDES,

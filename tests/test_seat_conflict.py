@@ -1,4 +1,4 @@
-"""I1 · Conflicto por asiento con acomodadores (incidents.py + stadium.py, T2.5)."""
+"""I1 · Conflicto por asiento con acomodadores (incidents.py + stadium.py)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def seated_s(sp: Spectator) -> float:
     return min_to_s(sp.t_seated)
 
 
-# -- sorteo con números comunes (D21) -------------------------------------------
+# -- sorteo con números comunes -------------------------------------------------
 
 
 def test_sample_seat_conflicts_distribution(base_config: Config) -> None:

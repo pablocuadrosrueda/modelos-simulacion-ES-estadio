@@ -1,4 +1,4 @@
-"""KPIs de entrada (T1.5), con tiempos en minutos y resultados calculados a mano."""
+"""KPIs de entrada, con tiempos en minutos y resultados calculados a mano."""
 
 from __future__ import annotations
 

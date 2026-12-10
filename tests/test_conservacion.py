@@ -1,4 +1,4 @@
-"""T3.4: conservación individual en todas las transiciones del partido.
+"""Conservación individual en todas las transiciones del partido.
 
 Pendientes + cola + control + tránsito + conflicto + sentados + saliendo + fuera
 suman N, sin pérdidas ni duplicaciones compensadas. Incluye réplicas truncadas.
@@ -28,7 +28,7 @@ def _assert_conservation(df: pd.DataFrame, cfg: Config) -> dict[str, int]:
         "t_exit_queue",
         "t_exit",
     ]
-    # Tolerancia de conversión s/min ya usada en T1.7, no paso del reloj SimPy.
+    # Tolerancia de conversión s/min, no paso del reloj SimPy.
     times = df[columns].round(9).to_numpy(dtype=float)
     delay = np.where(
         df["tier"].eq("upper") & (cfg.exit_policy == "staggered"), cfg.exit_stagger_min, 0

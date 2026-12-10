@@ -1,4 +1,4 @@
-"""Informe revisable de T5.3; exige campaña completa y precisión verificada."""
+"""Informe de la campaña definitiva; exige campaña completa y precisión verificada."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def build_report(data: Path) -> str:
         ):
             raise ValueError("El IC de espera no alcanza el objetivo")
     lines = [
-        "# Resultados T5.3 · X0–X7 y sensibilidad S1",
+        "# Resultados · X0–X7 y sensibilidad S1",
         "",
         f"**Campaña completada:** {len(kpis):,} réplicas de {len(counts)} escenarios, "
         "conservando identidad y terminación completa de todos los espectadores.",
@@ -68,9 +68,8 @@ def build_report(data: Path) -> str:
         "## Diseño y procedencia",
         "",
         "- X5: conflictos al 1 %, resolución Triangular(1,3,10) min, un conflicto por "
-        "acomodador; comparación de 3, 6 y 9 por zona (D33). Se conserva la saturación.",
-        "- X6: puerta A-1 cerrada en t=−30 durante diez minutos, con/sin redirección "
-        "(D31). El antiguo piloto en +20 es histórico y no se mezcla con este.",
+        "acomodador; comparación de 3, 6 y 9 por zona. Se conserva la saturación.",
+        "- X6: puerta A-1 cerrada en t=−30 durante diez minutos, con/sin redirección.",
         "- S1: seis variantes de aforo, velocidad y servicio ya definidas en sus configs.",
         f"- Código de simulación/campaña: `{manifest['git_commit']}`. Python "
         f"{manifest['python']}. Configs resueltas, versiones y hashes: "
@@ -82,7 +81,7 @@ def build_report(data: Path) -> str:
         "",
         "Mínimo de treinta réplicas por escenario en la campaña oficial. Se estimó n con "
         "el piloto de diez y se amplió hasta verificar que la semianchura del IC de la "
-        "espera media no excede el 5 % de esa media (D34). Esto fija la precisión de la "
+        "espera media no excede el 5 % de esa media. Esto fija la precisión de la "
         "espera, no un objetivo independiente para cada uno de los demás indicadores.",
         "",
     ]
@@ -133,7 +132,7 @@ def build_report(data: Path) -> str:
             "",
             "Diferencia = alternativa − referencia; una cifra negativa reduce el indicador. "
             "X1–X4 y S1 usan X0; X5 usa seis acomodadores; X6 usa sin redirección y X7, "
-            "todas las salidas. Para P4 se usan los mismos colectivos en X0/X3 (D32), "
+            "todas las salidas. Para P4 se usan los mismos colectivos en X0/X3, "
             "sin alterar los KPIs originales de `kpis.csv`.",
             "",
         ]
@@ -181,7 +180,7 @@ def build_report(data: Path) -> str:
             "La duración I1 medida incluye espera por acomodador y resolución. La resolución "
             f"por sí sola tiene media teórica {resolution:.3f} min; su rango no limita la "
             "duración total cuando hay cola. Nueve puede reducir mucho la espera sin eliminarla. "
-            "El indicador `conflict_delay_s` mide el contraste en otros espectadores de D25; "
+            "El indicador `conflict_delay_s` mide el contraste en otros espectadores; "
             "no debe confundirse con la duración del conflicto de su causante.",
             f"Comprobación orientativa con las configs: unos {expected:.1f} conflictos por "
             f"macrozona requieren {expected * resolution:.1f} minutos de trabajo de acomodador. "
@@ -217,7 +216,7 @@ def build_report(data: Path) -> str:
             "",
             "Colectivo afectado: asignados a A-1 que llegan durante [−30,−20). "
             "Su espera no es la media global de todo el estadio. No se cambia la hipótesis "
-            "D23 sobre quienes ya estaban en cola al cerrarse la puerta.",
+            "sobre quienes ya estaban en cola al cerrarse la puerta.",
             "",
         ]
         rows = [
@@ -294,15 +293,12 @@ def build_report(data: Path) -> str:
             ["Escenario", "n", "Espera (min)", "Acceso (min)", "Tardíos (%)", "Salida (min)"], rows
         )
     lines += [
-        "## Alcance y siguiente paso",
+        "## Alcance",
         "",
-        "Los resultados comparan escenarios del modelo de la Parte 1, ampliado según D31/D33. "
-        "I3 cuenta todas las averías registradas, incluso después de la entrada (D25); no "
-        "equivale al número de averías que afectaron a personas. La capacidad analítica y "
-        "el rendimiento están en [VERIFICACION.md](VERIFICACION.md).",
-        "",
-        "Sigue T6.1 (gráficas P1–P8), T6.2 (verificación/validación conjunta) y T6.3 "
-        "(memoria de resultados, justificando X6 en −30 y la variante de nueve en X5).",
+        "Los resultados comparan escenarios del modelo de la Parte 1, con los cambios "
+        "descritos en la memoria de la Parte 2. I3 cuenta todas las averías registradas, "
+        "incluso después de la entrada; no equivale al número de averías que afectaron a "
+        "personas. La comprobación analítica de capacidad está en `src/sanmames/capacity.py`.",
         "",
     ]
     return "\n".join(lines)
@@ -311,7 +307,7 @@ def build_report(data: Path) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "results/final")
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/RESULTADOS_T5.3.md")
+    parser.add_argument("--output", type=Path, default=ROOT / "results/informe_campana.md")
     args = parser.parse_args(argv)
     try:
         report = build_report(args.data)

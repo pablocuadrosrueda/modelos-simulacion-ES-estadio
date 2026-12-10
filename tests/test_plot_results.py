@@ -1,4 +1,4 @@
-"""T6.1: unidades, colectivos comparables, emparejamiento y exportación real."""
+"""Figuras: unidades, colectivos comparables, emparejamiento y exportación real."""
 
 import hashlib
 import importlib.util

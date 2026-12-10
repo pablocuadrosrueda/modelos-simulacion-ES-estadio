@@ -1,9 +1,8 @@
-"""T2.1 · Comprobación de capacidad (memoria §4.3) y casos límite (§5.3).
+"""Comprobación de capacidad (memoria §4.3) y casos límite (§5.3).
 
-Parte A: analítica, sin simulación (``sanmames.capacity``).
-Parte B: con ``run_replica`` y ``compute_kpis`` y todas las incidencias de X0, en
-una macrozona (N/4) para que sea rápida; la réplica completa (N = 48.775) solo
-con ``RUN_SLOW=1``.
+Analítica con ``sanmames.capacity`` y simulada con ``run_replica`` y ``compute_kpis``
+en una macrozona (N/4) con las incidencias de X0; la réplica completa (N = 48.775)
+solo con ``RUN_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -141,7 +140,7 @@ def test_capacity_ordering_2_3_4_turnstiles() -> None:
 
 
 def test_utilization_matches_offered_load() -> None:
-    """D12: U = trabajo ofrecido / (c · T), T desde la apertura al último fin de control."""
+    """U = trabajo ofrecido / (c · T), T desde la apertura al último fin de control."""
     cfg = zone_cfg(3)
     df = run_replica(cfg, SEEDS[0])
     k = compute_kpis(df, cfg)
@@ -165,4 +164,4 @@ def test_full_replica_wall_time() -> None:
     df = run_replica(cfg, SEEDS[0])
     elapsed = time.perf_counter() - t0
     assert len(df) == cfg.n_spectators
-    assert elapsed < 60  # D15: holgado; el dato real va en docs/VERIFICACION.md
+    assert elapsed < 60  # Límite holgado: solo detecta regresiones graves de rendimiento.

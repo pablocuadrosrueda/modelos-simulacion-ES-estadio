@@ -1,4 +1,4 @@
-"""T3.3: salida real desde el runner y KPIs con soluciones conocidas."""
+"""Salida real desde el runner y KPIs con soluciones conocidas."""
 
 from __future__ import annotations
 

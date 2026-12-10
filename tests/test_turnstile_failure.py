@@ -1,4 +1,4 @@
-"""I3 · avería de torno (entry.py, T2.3)."""
+"""I3 · avería de torno (entry.py)."""
 
 from __future__ import annotations
 
@@ -221,7 +221,7 @@ def test_failure_count_matches_rate() -> None:
     assert len(i3(ctx)) == pytest.approx(expected, rel=0.05)
 
 
-# -- números aleatorios comunes (D22) -------------------------------------------
+# -- números aleatorios comunes -------------------------------------------------
 
 
 def test_reproducible_and_seed_dependent() -> None:

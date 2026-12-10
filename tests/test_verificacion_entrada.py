@@ -1,4 +1,4 @@
-"""Verificación de Inc1: conservación en cada cambio y caso límite de tornos (T1.7)."""
+"""Verificación de la entrada: conservación en cada cambio y caso límite de tornos."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""T6.1: figuras P1–P8 y S1 desde la campaña definitiva, sin simular."""
+"""Figuras P1–P8 y S1 a partir de la campaña definitiva, sin simular."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ COLORS = ("#236192", "#b85b16", "#34805b", "#8a538d", "#746020", "#666666")
 
 
 def load_data(directory: Path) -> dict:
-    """Reutiliza la auditoría T5.3 y exige las mismas identidades en tablas auxiliares."""
+    """Reutiliza la auditoría de la campaña y exige las mismas identidades en tablas auxiliares."""
     build_report(directory)
     data = {name: pd.read_csv(directory / f"{name}.csv") for name in ("kpis", "audit", "groups")}
     data["manifest"] = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))

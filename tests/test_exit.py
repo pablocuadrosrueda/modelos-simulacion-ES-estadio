@@ -1,4 +1,4 @@
-"""Salida ordinaria (exit.py, T3.1) y política de liberación (T3.2)."""
+"""Salida ordinaria (exit.py) y política de liberación."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-"""T5.3: piloto actualizado, réplicas definitivas y S1 con reanudación.
+"""Campaña definitiva: piloto, réplicas definitivas de X0–X7 y S1, con reanudación.
 
-Uso: python scripts/run_campaign.py --output results/final --workers 4
+Uso: python scripts/run_campaign.py --output results/campana_nueva --workers 4
 Para continuar: añadir --resume. --pilot-only calcula solo el piloto actualizado.
 """
 

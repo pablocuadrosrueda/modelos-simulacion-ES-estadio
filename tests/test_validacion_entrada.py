@@ -1,19 +1,8 @@
-"""T6.2 (A) · Verificación y validación de la entrada y la capacidad.
+"""Verificación y validación de la entrada y la capacidad.
 
-1. Modelo fluido de ``sanmames.capacity`` (casos a mano).
-2. Contraste con los datos definitivos de ``results/final`` (solo lectura; no se
-   regeneran): ρ frente a la espera, cierre I4, componentes de la capacidad,
-   repartos, conservación y números comunes.
-3. Casos límite con simulación en una macrozona (N/4, misma carga por puerta que
-   el estadio completo): cola que crece a ritmo ρ − 1 y cierre en t = −30 (D31).
-   La réplica completa que reproduce ``kpis.csv`` solo con ``RUN_SLOW=1``.
-
-Casos ya cubiertos en otros ficheros (no se duplican): muchos tornos → espera ≈ 0
-(``test_capacity.py::test_many_turnstiles_no_queue``,
-``test_verificacion_entrada.py::test_many_turnstiles_remove_entry_wait``), orden
-2/3/4 tornos (``test_capacity.py::test_capacity_ordering_2_3_4_turnstiles``),
-conservación por transición (``test_conservacion.py``) y reproducibilidad con
-semillas comunes (``test_experiments_cli.py``).
+Modelo fluido de ``sanmames.capacity`` con casos a mano, contraste con los datos de
+``results/final`` (solo lectura) y casos límite simulados en una macrozona (N/4): cola
+que crece a ritmo ρ − 1 y cierre en t = −30. La réplica completa, con ``RUN_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -276,7 +265,7 @@ def test_queue_stays_flat_with_four_turnstiles() -> None:
 
 @pytest.fixture(scope="module")
 def closure_waits() -> dict[bool, float]:
-    """Espera media de quien llega a A-1 durante el cierre de X6 (t = −30, D31)."""
+    """Espera media de quien llega a A-1 durante el cierre de X6 (t = −30)."""
     out = {}
     for redirect in (False, True):
         cfg = zone_cfg(

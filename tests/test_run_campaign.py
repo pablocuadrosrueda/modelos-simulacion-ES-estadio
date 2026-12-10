@@ -1,4 +1,4 @@
-"""T5.3: tamaño, checkpoints y reanudación real con procesos spawn."""
+"""Campaña: tamaño, checkpoints y reanudación real con procesos spawn."""
 
 from __future__ import annotations
 
