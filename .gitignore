@@ -8,19 +8,7 @@ __pycache__/
 results/*
 !results/.gitkeep
 
-# Piloto T5.1: resultados agregados pequeños y procedencia revisables en el PR.
-!results/pilot/
-results/pilot/*
-!results/pilot/kpis.csv
-!results/pilot/audit.csv
-!results/pilot/zones.csv
-!results/pilot/summary.csv
-!results/pilot/comparisons.csv
-!results/pilot/precision.csv
-!results/pilot/manifest.json
-!results/pilot/groups.csv
-
-# T5.3: solo agregados y procedencia; checkpoints quedan locales.
+# Resultados definitivos: solo agregados y procedencia; los checkpoints quedan locales.
 !results/final/
 results/final/*
 !results/final/*.csv
@@ -29,7 +17,7 @@ results/final/*
 results/final/pilot/*
 !results/final/pilot/*.csv
 
-# T6.1: figuras definitivas y valores dibujados; sin checkpoints.
+# Figuras definitivas y valores dibujados.
 !results/figures/
 results/figures/*
 !results/figures/*.png
