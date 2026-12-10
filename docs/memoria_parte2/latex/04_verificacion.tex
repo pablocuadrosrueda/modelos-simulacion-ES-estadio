@@ -192,6 +192,7 @@ determinista; observada: media de las réplicas con IC del 95~\%.}
 Escenario & $n$ & $\rho$ & Espera fluida & Espera observada & Percentil 95 observado \\
 \midrule
 X1 (4 tornos) & 183 & 0,70 & 0 & 0,016 $\pm$ 0,001 & 0,076 $\pm$ 0,002 \\
+S1 (servicio $-$25~\%) & 219 & 0,71 & 0 & 0,031 $\pm$ 0,002 & 0,129 $\pm$ 0,006 \\
 X2 (llegada anticipada) & 138 & 0,81 & 0 & 0,050 $\pm$ 0,003 & 0,209 $\pm$ 0,012 \\
 S1 (aforo $-$10~\%) & 247 & 0,84 & 0 & 0,090 $\pm$ 0,004 & 0,489 $\pm$ 0,032 \\
 X0 (base) & 180 & 0,93 & 0 & 0,192 $\pm$ 0,008 & 1,150 $\pm$ 0,068 \\
@@ -206,7 +207,8 @@ X1 (2 tornos) & 30 & 1,40 & 3,826 & 4,016 $\pm$ 0,078 & 11,764 $\pm$ 0,266 \\
   \item \textbf{La espera crece con $\rho$.} En los ocho escenarios sin cierre y
     con entrada distinta, el orden de las esperas medias es exactamente el de
     $\rho$.
-  \item \textbf{Con $\rho$ muy por debajo de 1} (X1 con 4 tornos, X2) la espera
+  \item \textbf{Con $\rho$ muy por debajo de 1} (X1 con 4 tornos, servicio
+    $-$25~\% y X2) la espera
     media es de 1 a 3~s: lo observado es solo la variabilidad.
   \item \textbf{Con $\rho \approx 0{,}93$} (X0) la espera media es de 11,5~s y el
     percentil 95 de 1,15~min. Hay picos de cola por la variabilidad, pero no

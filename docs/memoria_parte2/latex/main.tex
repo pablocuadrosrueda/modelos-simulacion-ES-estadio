@@ -32,9 +32,12 @@
 
 % --- Títulos de sección -------------------------------------------------------
 \usepackage{titlesec}
-\titleformat{\section}{\titlefont\Large\color{marino}}{\thesection.}{0.6em}{}
-\titleformat{\subsection}{\bfseries\large\color{azul}}{\thesubsection.}{0.6em}{}
-\titleformat{\subsubsection}{\bfseries\color{turquesa}}{}{0em}{}
+\usepackage{needspace}
+% Títulos en negro. \needspace pasa el título a la página siguiente si en la
+% actual no caben el título y unas líneas de su texto (no se quedan solos al pie).
+\titleformat{\section}{\needspace{8\baselineskip}\titlefont\Large\color{black}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\needspace{6\baselineskip}\bfseries\large\color{black}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\needspace{5\baselineskip}\bfseries\color{black}}{}{0em}{}
 \titlespacing*{\section}{0pt}{1.4em}{0.6em}
 \titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
 

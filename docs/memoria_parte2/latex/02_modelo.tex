@@ -153,7 +153,9 @@ las mismas semillas no bastan si los números se asignan en distinto orden:
     vomitorio, conflicto, avería, elección de salida, reacción y desempate de
     puerta) tiene su propio generador, derivado de la semilla de la réplica y de
     la posición fija de la fuente. Consumir más o menos números de una fuente no
-    altera las demás.
+    altera las demás. La fuente de desempate de puerta queda reservada y no se
+    usa, porque la redirección sigue una regla determinista
+    (apartado~\ref{sec:cierre}).
   \item \textbf{Todo sorteo por espectador se hace al empezar la réplica.} Si el
     servicio o la relectura se sortearan durante la simulación con un generador
     compartido, cada número caería en un espectador distinto según el orden en
