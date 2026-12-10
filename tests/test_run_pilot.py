@@ -135,3 +135,7 @@ def test_group_comparison_uses_same_cohort_under_fifo_and_priority(pilot, tmp_pa
     assert comparison.wait_mean_rest_min_mean == 1
     assert comparison.group_wait_diff_min_mean == -2
     assert comparison.wait_mean_priority_min_n == 2
+
+
+def test_git_commit_outside_repository_is_unknown(pilot, tmp_path):
+    assert pilot.git_commit(tmp_path) == "desconocido"

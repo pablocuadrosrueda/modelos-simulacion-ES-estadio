@@ -28,6 +28,17 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUP_KPIS = ["wait_mean_priority_min", "wait_mean_rest_min", "group_wait_diff_min"]
 
 
+def git_commit(root: Path = ROOT) -> str:
+    """Commit actual, o «desconocido» fuera de un repositorio git (p. ej., desde el zip)."""
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True, stderr=subprocess.DEVNULL
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "desconocido"
+    return out.strip()
+
+
 def group_kpis(df: pd.DataFrame, config: Config, groups: tuple[str, ...]) -> dict:
     """Mismos colectivos para P4; solo reclasifica métricas, no cambia el recorrido."""
     indicators = compute_kpis(df, replace(config, priority_groups=groups))
@@ -154,9 +165,7 @@ def run_pilot(
     ]
     manifest = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip(),
+        "git_commit": git_commit(),
         "python": platform.python_version(),
         "versions": {name: version(name) for name in ["simpy", "numpy", "pandas", "scipy"]},
         "n_reps": n_reps,

@@ -12,7 +12,6 @@ import json
 import math
 import multiprocessing
 import platform
-import subprocess
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from datetime import datetime, timezone
 from importlib.metadata import version
@@ -20,7 +19,7 @@ from pathlib import Path
 from time import perf_counter
 
 import pandas as pd
-from run_pilot import audit_replica, group_kpis, write_analysis
+from run_pilot import audit_replica, git_commit, group_kpis, write_analysis
 
 from sanmames.analysis import confidence_interval, required_replications
 from sanmames.config import EXPERIMENTS_DIR, load_experiment
@@ -235,9 +234,7 @@ def run_campaign(
             "fingerprint": fingerprint,
             "completed": False,
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
-            "git_commit": subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-            ).strip(),
+            "git_commit": git_commit(),
             "history": [],
         }
         _json(manifest_path, manifest)
