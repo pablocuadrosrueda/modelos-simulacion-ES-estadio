@@ -14,6 +14,7 @@
   Extension=.otf, UprightFont=*-ExtraBold, BoldFont=*-Black, Ligatures=TeX]
 \setmathfont{latinmodern-math.otf}
 \usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\spanishplainpercent
 
 % --- Página -------------------------------------------------------------------
 \usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
@@ -72,7 +73,7 @@
 \renewcommand{\floatpagefraction}{0.75}
 % Las páginas solo de flotantes empiezan arriba, no centradas.
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{1.2em}\makeatother
-\usepackage[font=small,labelfont={bf,color=azul},labelsep=period]{caption}
+\usepackage[font=small,labelfont={bf,color=black},labelsep=period]{caption}
 \usepackage{subcaption}
 \usepackage{enumitem}
 \setlist{itemsep=0.2em,topsep=0.3em}
@@ -102,7 +103,7 @@
   pdftitle={Simulación del control de accesos, salida y gestión de incidencias en un estadio de fútbol. Parte 2},
   pdfauthor={Pablo Cuadros Rueda; Pablo Pérez Molina; José María Chamorro Bueno}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.25}
 
 % --- Macros -------------------------------------------------------------------
 % Cifra que no se ha podido comprobar en el repositorio: se ve en rojo.

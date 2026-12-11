@@ -1,34 +1,32 @@
 \clearpage
 \section{Cambios entre la especificación y la implementación}\label{sec:desviaciones}
 
-La lógica del modelo es la que se especificó en la Parte 1. Estos son los cambios
-que ha habido al implementarlo y experimentar con él, numerados y con su motivo:
-cambios de diseño decididos por el grupo, precisiones de algo que ya estaba
-previsto y correcciones de errores del documento anterior.
+La lógica del modelo es la que especificamos en la Parte 1. Aun así, al implementarlo y
+experimentar con él hemos tenido que hacer ocho cambios. Unos son decisiones nuestras,
+otros precisan algo que ya estaba previsto y otros corrigen errores del documento
+anterior.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Cambios respecto a la Parte 1.}
 \label{tab:desviaciones}
-\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}Y@{}}
-\toprule
- & Aspecto & Parte 1 & Implementación & Motivo \\
-\midrule
-\multicolumn{5}{@{}l}{\textit{Cambios de diseño}}\\
+\begin{tabularx}{\textwidth}{|r|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.6cm}|Y|}
+\hline
+ & \textbf{Aspecto} & \textbf{Parte 1} & \textbf{Implementación} & \textbf{Motivo} \\
+\hline
+\multicolumn{5}{|l|}{\textit{Cambios de diseño}}\\ \hline
 1 & Instante del cierre de puerta (X6) & $t=-20$~min & $t=-30$~min &
-Es el comienzo de la punta y el instante en que más se nota. En un estudio previo
-con 5 réplicas y seis instantes, no redirigir aumentaba la espera media de los
-asignados a la puerta 292~$\pm$~24~s con el cierre en $-30$ y 194~$\pm$~6~s en $-20$.
-Además, aún no hay cola formada al cerrar. La puerta y la duración no cambian. \\
+Queríamos probar el peor momento. Probamos seis instantes con 5 réplicas y el cierre en
+$-30$, justo al empezar la punta, fue el que más aumentaba la espera de los afectados. \\
 2 & Acomodadores en X5 & 3 y 6 & 3, 6 y 9 &
-Con 3 la cola de conflictos se satura y con 6 aún hay cola. Se añade un nivel en
-lugar de ajustar los parámetros. Las configuraciones pasan de 12 a 13. \\
+Con 3 la cola de conflictos se satura y con 6 aún hay cola. Por
+eso hemos añadido un nivel más. \\
 3 & Número de réplicas & unas 30 por escenario & de 30 a 247 &
 Con el criterio de la propia Parte 1 (semianchura $\le$~5~\% de la espera media), el
 piloto estimó tamaños muy distintos (apartado~\ref{sec:campana}). \\
-\midrule
-\multicolumn{5}{@{}l}{\textit{Precisiones}}\\
+\hline
+\multicolumn{5}{|l|}{\textit{Precisiones}}\\ \hline
 4 & Alarma & interrumpe a los sentados & interrumpe a todos &
 También hay público de camino al asiento o en un conflicto, que debe evacuar. \\
 5 & Números aleatorios comunes & un generador por fuente & además, cada espectador
@@ -37,15 +35,15 @@ Con las mismas semillas pero distinto orden de atención, cada espectador recibi
 valores distintos en cada escenario (apartado~\ref{sec:nac}). \\
 6 & Entrada tardía & «por colas» & sin ese añadido &
 Su definición incluye también el recorrido y los conflictos, no solo la cola. \\
-\midrule
-\multicolumn{5}{@{}l}{\textit{Correcciones de la Parte 1}}\\
-7 & Intensidad de tráfico ρ de X2 & 0,65 & 0,81 &
+\hline
+\multicolumn{5}{|l|}{\textit{Correcciones de la Parte 1}}\\ \hline
+7 & Factor de utilización ρ de X2 & 0,65 & 0,81 &
 La franja más cargada del perfil anticipado es la de $-45$ a $-30$~min
 (793~pers/min), no la de $-30$ a $-15$: $\rho = 793/978 \approx 0{,}81$. Los datos lo
 confirman (apartado~\ref{sec:rho}). \\
 8 & Caso de 2 tornos & «la cola crece sin parar» & crece durante la punta &
-Solo crece mientras $\rho>1$, de $-30$ a 0~min; después se vacía y todos entran. \\
-\bottomrule
+Solo crece mientras $\rho>1$, de $-30$ a 0~min. Después se vacía y todos entran. \\
+\hline
 \end{tabularx}
 \end{table}
 
@@ -53,57 +51,37 @@ Solo crece mientras $\rho>1$, de $-30$ a 0~min; después se vacía y todos entra
 % Sin barrera de flotantes: el texto sigue en la página mientras la tabla 1 flota.
 \oldsubsection{Hipótesis adoptadas}
 
-La Parte 1 no precisaba los aspectos de la tabla~\ref{tab:hipotesis}. En cada
-uno se ha elegido la lectura más sencilla y fiel al enunciado.
+Al programar nos encontramos con detalles que no habíamos precisado en la Parte 1. En
+cada uno hemos elegido la opción más sencilla (tabla~\ref{tab:hipotesis}).
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Hipótesis adoptadas donde la Parte 1 no era explícita.}
+\caption{Decisiones que hemos tomado donde la Parte 1 no era explícita.}
 \label{tab:hipotesis}
-\begin{tabularx}{\textwidth}{@{}p{4.2cm}Y@{}}
-\toprule
-Aspecto & Hipótesis adoptada \\
-\midrule
-Cola formada al cerrar una puerta & Solo se impide entrar a quien llega durante el cierre (se razona en el texto). \\
-Reloj de las averías & El tiempo entre fallos cuenta solo en funcionamiento;
-240~min es el tiempo medio de buen funcionamiento. \\
-Recuento de averías & Se cuentan todas las averías registradas en la réplica,
-también las posteriores a la entrada. No equivale al número de averías que
-perjudicaron a alguien. \\
-Relectura y prioridad & La relectura no libera el torno; la prioridad no expulsa un
-control en curso. \\
-Utilización de los tornos & Se mide con el número nominal de tornos, desde la
-apertura hasta el último control. Las averías cuentan como tiempo disponible no
-ocupado. \\
-Distancia en la evacuación & Quien está caminando hacia su asiento al sonar la
-alarma recorre la distancia completa hasta la salida: no se conoce su posición y
-es el caso más desfavorable. \\
-Cola exterior al sonar la alarma & Quien está fuera, en cola o pasando el torno,
-abandona y no cuenta en la evacuación. \\
-Salida bloqueada & Se bloquea la salida 1 de la macrozona A; las 6 son iguales,
-así que la elección no cambia el resultado. \\
-Elección de salida & Se elige al llegar a la zona de salidas, cuando se ven las
-colas, y no al levantarse. \\
-Conflicto en curso al sonar la alarma & Se da por terminado: el espectador deja el
-asiento para evacuar. \\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|Y|}
+\hline
+\textbf{Situación} & \textbf{Qué hemos decidido} \\
+\hline
+Se cierra una puerta que ya tiene cola & Se sigue atendiendo a quien ya estaba en la cola.
+El cierre solo afecta a quien llega después. \\
+\hline
+Un torno está averiado & Su tiempo hasta la siguiente avería no cuenta mientras se
+repara. \\
+\hline
+Hay que releer una entrada & El espectador sigue ocupando el torno. \\
+\hline
+Suena la alarma y alguien está de camino a su asiento & Recorre la distancia completa
+hasta la salida. Es el caso más desfavorable. \\
+\hline
+Suena la alarma y alguien está fuera o en el torno & Abandona y no cuenta en la
+evacuación. \\
+\hline
+Suena la alarma durante un conflicto & El conflicto se da por terminado y el espectador
+evacúa. \\
+\hline
+El espectador tiene que elegir salida & La elige al llegar a la zona de salidas, cuando
+ya ve las colas. \\
+\hline
 \end{tabularx}
 \end{table}
-
-\paragraph{Cola formada al cerrar una puerta.}
-Hipótesis adoptada: el cierre solo afecta a quien \emph{llega} mientras la puerta
-está cerrada; quien ya estaba en su cola o en un torno sigue siendo atendido. Es
-la lectura literal de la Parte 1 («nadie entra por esa puerta», «las llegadas se
-redirigen o esperan»), que no trata la cola existente. La alternativa, parar
-también esa cola, daría un efecto mayor del cierre. Con el cierre en $t=-30$
-apenas importa: en el estudio previo había 0 o 2 personas en cola al cerrar,
-frente a unas 380 llegadas durante el cierre, así que la hipótesis no influye
-en X6. Con cierres más tardíos ($-20$, $-10$) llegaba a haber unas 100 personas
-en cola al cerrar; para esos instantes no se ha comprobado y cambiar la
-hipótesis obligaría a repetir X6.
-
-Esta hipótesis va unida a una limitación de la redirección: quien llega a la
-puerta cerrada conoce al instante la cola de todas las demás, elige la menor y no
-camina ninguna distancia extra. La redirección del modelo es, por tanto,
-optimista respecto a una real (apartado~\ref{sec:p7}).

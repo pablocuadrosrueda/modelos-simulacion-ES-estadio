@@ -2,74 +2,55 @@
 
 \subsection{Conclusiones}
 
-Con los parámetros ensayados, y siempre como comparación entre escenarios, estas son
-las respuestas a las ocho preguntas iniciales:
+Con los resultados obtenidos podemos responder a las ocho preguntas que nos planteamos
+al inicio:
 
 \begin{itemize}
-  \item \textbf{Operativa actual (P1).} La entrada funciona bien: la espera
-    media es de unos 11,5~segundos y todo el público espera menos de 10~minutos. Los
-    tornos son el cuello de botella, porque en la punta trabajan con una intensidad
-    de tráfico de 0,93. Un 4,6~\% de quienes llegan antes del inicio se sienta tarde,
-    más por llegar con el tiempo justo que por la cola.
-  \item \textbf{Tornos por puerta (P2).} Hacen falta tres. Con dos, solo el
-    89~\% espera menos de 10~minutos y no se alcanza el 95~\% en ninguna réplica; con
-    cuatro, la espera baja a 1~segundo, pero el objetivo ya se cumplía. El margen es
-    sensible al tiempo de servicio.
-  \item \textbf{Llegada anticipada (P3).} Si un 30~\% de quienes llegan en la última
-    media hora se adelanta, la espera baja a 3~segundos y la entrada tardía al 2,6~\%.
-    Como reduce más la entrada tardía que poner un cuarto torno, es la medida
-    preferible para ese fin.
-  \item \textbf{Prioridad (P4).} Mayores y PMR ganan unos 11~segundos y el resto pierde
-    1,5, sin cambiar la espera total. El coste es asumible, aunque con colas tan
-    cortas el beneficio también es pequeño.
-  \item \textbf{Salida escalonada (P5).} Reduce casi a la mitad el máximo de personas en
-    una salida (de 1.460 a 746) y alarga el vaciado 1,2~minutos. Conviene si lo que
-    preocupa es la aglomeración.
-  \item \textbf{Acomodadores (P6).} Son decisivos cuando se duplica la probabilidad
-    de conflicto: con 3 por macrozona cada conflicto dura de media 45~minutos, con 6,
-    14, y con 9, menos de 7. De los niveles probados, 9 es el único en que casi
-    desaparece la cola de conflictos.
-  \item \textbf{Cierre de puerta (P7).} La redirección absorbe casi todo el efecto:
-    los afectados esperan de media 0,5~minutos en lugar de 9,6. Es posible porque las
-    demás puertas tienen margen.
-  \item \textbf{Evacuación (P8).} Con todas las salidas el estadio se vacía de media en
-    7,5~minutos y 163 de los 180 partidos cumplen los 8~minutos; los que fallan lo
-    hacen por la marcha de las personas con movilidad reducida, no por la capacidad.
-    Con una salida bloqueada la media sube a 8,4 y no cumple ninguno.
+  \item \textbf{Operativa actual (P1).} La entrada funciona bien. La espera media es de
+    unos 11,5~segundos y nadie espera más de 10~minutos. Los tornos son el cuello de
+    botella, porque en la media hora punta trabajan casi al límite. El 4,6~\% de quienes
+    llegan antes del inicio se sienta tarde, más por llegar con el tiempo justo que por
+    la cola.
+  \item \textbf{Tornos por puerta (P2).} Hacen falta tres. Con dos, solo el 89~\% del
+    público espera menos de 10~minutos, y un cuarto torno apenas aporta, porque con
+    tres el objetivo ya se cumple.
+  \item \textbf{Llegada anticipada (P3).} Si parte del público se adelanta, la entrada
+    tardía baja del 4,6 al 2,6~\%. Es más de lo que se consigue añadiendo un cuarto torno,
+    así que nos parece una medida mejor.
+  \item \textbf{Prioridad (P4).} Los mayores y las PMR casi dejan de esperar y el resto
+    pierde 1,5~segundos. Merece la pena, aunque con colas tan cortas la mejora es
+    pequeña.
+  \item \textbf{Salida escalonada (P5).} Reduce casi a la mitad la aglomeración en las
+    salidas y alarga el vaciado algo más de un minuto. La recomendamos si lo que preocupa
+    es la aglomeración.
+  \item \textbf{Acomodadores (P6).} Si los conflictos se duplican, 3 acomodadores por
+    macrozona son claramente insuficientes y 6 se quedan cortos. Con 9 el problema
+    casi desaparece.
+  \item \textbf{Cierre de puerta (P7).} Redirigir al público funciona. Los afectados
+    esperan medio minuto en lugar de casi 10.
+  \item \textbf{Evacuación (P8).} Con todas las salidas, el estadio se vacía en
+    7,5~minutos de media y casi siempre se cumplen los 8~minutos. Con una salida
+    bloqueada no se cumplen nunca.
 \end{itemize}
 
-En conjunto, el estadio aguanta un partido de máxima afluencia con tres tornos por
-puerta, pero sin mucho margen. Las mejoras más eficaces no exigen más tornos, sino
-repartir la demanda: adelantar llegadas, redirigir ante un cierre y escalonar la
-salida. El punto débil es la evacuación con una salida bloqueada y la atención a las
-personas con movilidad reducida. Los intervalos de confianza de estas cifras están
-en la sección~\ref{sec:resultados}.
+En conjunto, pensamos que el estadio puede con un partido de máxima afluencia con tres
+tornos por puerta, aunque con poco margen. Las medidas que mejor funcionan no exigen
+más tornos, sino repartir mejor al público: adelantar llegadas, redirigir cuando se
+cierra una puerta y escalonar la salida. Lo que más nos preocupa es la evacuación con
+una salida bloqueada y la atención a las personas con movilidad reducida.
 
 \subsection{Límites}
 
 \begin{itemize}
-  \item \textbf{Validación externa.} La verificación comprueba conservación,
-    orden, capacidades, casos límite, cálculo de indicadores y reproducibilidad.
-    No hay datos completos de colas, salida y evacuación con los que cuantificar
-    el error respecto al estadio real. El ritmo por torno se ha contrastado con la
-    cifra que la Parte 1 atribuye a la fuente F2, sin volver a comprobarla en el
-    artículo original.
-  \item \textbf{Precisión.} El criterio de precisión controla la incertidumbre
-    muestral de la espera media; no controla el error de los parámetros, de la
-    representación espacial ni de las reglas de comportamiento.
-  \item \textbf{Generalización.} Las decisiones se estudian con perfiles,
-    probabilidades y recursos concretos: no cabe generalizar que tres tornos
-    basten para cualquier demanda ni que nueve acomodadores sean siempre
-    suficientes.
-  \item \textbf{Representación espacial.} El exterior del estadio no está
-    representado y la redirección no añade marcha ni información imperfecta.
-    Los peatones tienen velocidades y distancias sorteadas, sin un modelo de
-    densidad, empujones o asistencia. Esto afecta sobre todo a P7 y P8.
-  \item \textbf{Hipótesis adoptadas.} En particular, que el cierre de una puerta
-    solo afecta a quien llega mientras dura (sección~\ref{sec:desviaciones}).
-    No influye con el cierre estudiado, pero no se ha comprobado con cierres
-    posteriores ni con una redirección menos favorable.
-  \item \textbf{Sensibilidad.} S1 cambia cada factor por separado y no incluye la
-    emergencia; no responde a combinaciones de aforo, servicio y velocidad ni a
-    medidas de evacuación asistida.
+  \item \textbf{Faltan datos reales.} No hemos podido comparar el modelo con mediciones
+    del estadio, y varios parámetros (número de tornos, perfil de llegadas,
+    probabilidad de las incidencias) son hipótesis nuestras.
+  \item \textbf{El espacio está simplificado.} No se representan el exterior del estadio
+    ni las aglomeraciones entre personas. Esto hace que la redirección (P7) y la
+    evacuación (P8) puedan salir algo optimistas.
+  \item \textbf{Solo hemos probado algunos casos.} Cada experimento cambia un único
+    factor, así que no sabemos qué pasaría al combinar varios a la vez.
+  \item \textbf{La evacuación no incluye ayuda a las PMR.} Con todas las salidas, los 17
+    partidos que superan los 8~minutos se deben a una persona con movilidad reducida,
+    por lo que sería interesante estudiar una evacuación asistida.
 \end{itemize}
