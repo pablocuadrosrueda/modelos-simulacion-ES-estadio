@@ -8,6 +8,10 @@ reproducirlo, en `docs/ENTREGA.md`. Entrega de la memoria: 11 de diciembre de
 
 ## Estado final
 
+* **Ajuste editorial de T6.3 (2026-12-11, petición de Chema):** el apartado de
+  uso de IA precisa el apoyo en la redacción y revisión de algunas partes de la
+  memoria e indica su elaboración y maquetación en LaTeX. Se elimina la ficha
+  de Anthropic/Claude y se regenera el PDF final desde las fuentes.
 * **Hecho:** modelo completo (entrada, asiento, salida, incidencias I1–I4 y
   evacuación), campaña definitiva (2.965 réplicas de 19 escenarios en
   `results/final`), figuras, verificación interna de A, B y C, y memoria única de

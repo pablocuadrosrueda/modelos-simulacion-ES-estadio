@@ -90,6 +90,10 @@ Inc1 completo: T1.1–T1.7 fusionadas en los PR #1, #2, #4, #6, #3, #9 y #10.
 
 ### Cierre de T6.2 y seguimiento de T6.3
 
+Actualización editorial de T6.3 (2026-12-11, solicitada por Chema): aclaración del
+uso de IA en algunas partes de la redacción y revisión, mención de LaTeX y
+retirada de la ficha de Anthropic/Claude; PDF final regenerado. T6.3 sigue hecha.
+
 T6.2: A, B y C fusionadas en PR #33, #32 y #31. Chema confirma el cierre
 conjunto. La ausencia de validación externa/F2 se conserva como limitación.
 
