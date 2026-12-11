@@ -1,0 +1,449 @@
+\section{Análisis del sistema y especificación del modelo}\label{sec:analisis}
+
+Esta sección recoge el análisis entregado en la Parte 1, ya corregido y
+actualizado con lo que finalmente se ha implementado. Los cambios respecto a
+aquel documento se enumeran en la sección~\ref{sec:desviaciones}.
+
+\subsection{Contexto y objetivos}
+
+En un partido de máxima afluencia casi 50.000 personas entran en el estadio en
+poco más de una hora y salen en pocos minutos. Las puertas y los tornos son
+recursos limitados y la mayoría del público llega justo antes del inicio, así que
+se forman colas y una parte entra con el partido empezado. El caso de referencia
+es San Mamés (Bilbao), porque un estudio reciente analiza sus registros reales de
+tornos (F2). Los objetivos son tres:
+
+\begin{enumerate}
+  \item modelar la entrada, la permanencia y la salida del público mediante
+    simulación de eventos discretos;
+  \item comparar políticas de gestión con la misma demanda: número de tornos,
+    llegada anticipada, prioridad para un colectivo y salida escalonada;
+  \item medir el impacto de algunas incidencias (conflictos por un asiento, averías
+    de tornos, cierre de una puerta) y de una evacuación de emergencia. Es la
+    aportación propia del grupo, ya que F2 solo trata la entrada ordinaria.
+\end{enumerate}
+
+\subsection{El sistema real y su simplificación}
+
+San Mamés tiene un aforo oficial de 53.331 espectadores (F1). En el partido de
+referencia de F2 se habilitaron 24 puertas y se registraron 48.775 pasos por
+torno, de unos 4~segundos cada uno. El club abre las puertas 90~minutos antes del
+inicio (F3). El sistema funciona en cuatro fases: \textbf{acceso} (cola y torno),
+\textbf{ubicación} (camino hasta el vomitorio, la boca de acceso a la grada, y
+búsqueda del asiento), \textbf{permanencia} (90~minutos de juego y 15 de descanso)
+y \textbf{salida}.
+
+El estadio se simplifica en cuatro macrozonas (A, B, C y D), una por tribuna, cada
+una con 6 puertas, 10 bloques de grada con su vomitorio y 6 salidas. Los bloques
+1--5 forman la grada inferior y los 6--10 la superior. Es una decisión de
+modelado y no reproduce la geometría real.
+
+\subsection{Alcance, requisitos y supuestos}
+
+El sistema es \textbf{dinámico, estocástico, discreto y terminante}: cada réplica
+es un partido completo, desde la apertura de puertas hasta que sale el último
+espectador.
+
+La tabla~\ref{tab:alcance} fija qué se modela y la tabla~\ref{tab:requisitos}, los
+requisitos funcionales.
+
+\begin{table}[H]
+\centering\small
+\caption{Qué queda dentro y fuera del modelo.}
+\label{tab:alcance}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Dentro del modelo & Fuera del modelo \\
+\midrule
+Llegadas, colas y tornos de acceso & Recorrido por el exterior hasta la puerta \\
+Desplazamiento a la grada y vomitorios & Bares, aseos y movimientos en el descanso \\
+Salida ordinaria por macrozonas & Zonas VIP y afición visitante \\
+Incidencias: conflicto por asiento, fallo de lectura, avería de torno y cierre de
+puerta & Interacción física entre peatones (densidades, empujones) \\
+Evacuación de emergencia & Transporte público y cacheos reforzados \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Requisitos funcionales.}
+\label{tab:requisitos}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+ID & Requisito \\
+\midrule
+RF01 & Leer de un fichero de configuración todos los parámetros. \\
+RF02 & Generar las horas de llegada a partir de un perfil por franjas de 15~min. \\
+RF03 & Representar recursos de capacidad limitada, colas FIFO y una regla opcional de
+prioridad no expulsiva. \\
+RF04 & Encadenar entrada, permanencia y salida manteniendo la identidad de cada espectador. \\
+RF05 & Activar o desactivar cada incidencia de forma independiente. \\
+RF06 & Ejecutar réplicas con semillas registradas y exportar los indicadores por escenario. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Supuestos principales:
+
+\begin{itemize}
+  \item Cada entidad es un espectador, y su hora de llegada es el momento en que se
+    une a la cola de su puerta. Los registros de F2 indican cuándo se pasa el
+    torno, no cuándo se llega, así que el perfil de llegadas es una hipótesis
+    inspirada en F2.
+  \item El público se reparte por igual entre macrozonas y, dentro de cada una,
+    entre puertas y bloques.
+  \item El número de tornos por puerta no es público: se suponen 3 (72 en total) y
+    se varía en los experimentos.
+  \item La prioridad no interrumpe un control iniciado y una avería no interrumpe un
+    servicio en curso.
+  \item La capacidad de salida sale de la normativa británica: 66 personas por metro
+    y minuto en escaleras (F5). La anchura de las salidas es una hipótesis.
+\end{itemize}
+
+\subsection{Preguntas e indicadores}\label{sec:preguntas}
+
+\begin{table}[H]
+\centering\small
+\caption{Preguntas a las que debe responder el modelo.}
+\label{tab:preguntas}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+ & Pregunta \\
+\midrule
+P1 & ¿Qué esperas, colas y utilización de tornos produce la operativa actual? ¿Dónde está el cuello de botella? \\
+P2 & ¿Cuántos tornos por puerta hacen falta para que el 95~\% del público espere menos de 10~minutos? \\
+P3 & ¿Cuánto mejoran las esperas y las entradas tardías si parte del público adelanta su llegada? \\
+P4 & ¿Qué gana un colectivo priorizado (mayores y personas con movilidad reducida) y cuánto pierde el resto? \\
+P5 & ¿Reduce la cola en las salidas que la grada superior salga unos minutos después que la inferior? ¿A cambio de cuánto tiempo total? \\
+P6 & ¿Cuánto retrasan los conflictos por un asiento al resto del bloque y cuántos acomodadores hacen falta? \\
+P7 & ¿Qué pasa si se cierra una puerta en hora punta? ¿Lo absorbe la redirección a las demás puertas de la macrozona? \\
+P8 & En una evacuación de emergencia, ¿cuánto tarda en vaciarse el estadio? ¿Se cumple la referencia de 8~minutos (F6)? ¿Y si se bloquea una salida? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Indicadores de rendimiento y preguntas a las que sirven. Su cálculo exacto
+está en la tabla~\ref{tab:indicadores}.}
+\label{tab:kpis}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Indicador & Preguntas & Indicador & Preguntas \\
+\midrule
+Espera media en cola & P1--P4, P7 & Diferencia entre grupos & P4 \\
+Percentil 95 de la espera & P1--P4, P7 & Retraso por conflicto & P6 \\
+Cola máxima por puerta & P1, P7 & Vaciado y máximo en salidas & P5 \\
+Utilización de los tornos & P1, P2 & Tiempo de evacuación & P8 \\
+Entrada tardía & P1--P4, P6 & Personas a salvo a los 8~min & P8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Descripción del proceso}
+
+\textbf{Fase A, entrada.} En $t=-90$~min se abren las puertas, con las colas vacías.
+Cada espectador se une a su hora a la cola de su puerta; si está cerrada, va a la
+de su macrozona con menos cola o espera a que reabra, según la política. Con un
+torno libre pasa el control, que a veces hay que repetir. Camina hasta su
+vomitorio y lo atraviesa; si encuentra su asiento ocupado, espera a un acomodador
+sin soltar su plaza del vomitorio. Al sentarse se registra si ha entrado tarde.
+
+\textbf{Fase B, permanencia.} De $t=0$ a $t=+105$~min el público está sentado. En el
+escenario de emergencia se programa aquí la alarma.
+
+\textbf{Fase C, salida ordinaria.} Se libera la salida, para todos a la vez o primero
+la grada inferior y 3~minutos después la superior. Cada espectador recorre la
+misma distancia que en la entrada y usa la salida de su macrozona con menos cola.
+
+\textbf{Fase D, evacuación.} La alarma cierra los accesos y las salidas ganan un
+30~\% de anchura. Quien está fuera abandona y no cuenta; quien está dentro, tras su
+tiempo de reacción, camina un 20~\% más rápido hasta la salida con menos cola.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[caja] (e1) at (0.7,0) {E1\\Llegada};
+  \node[rombo] (d1) at (3.5,0) {¿Puerta\\abierta?};
+  \node[caja] (i4) at (3.5,-2.1) {I4: redirigir\\o esperar};
+  \node[caja] (cola) at (6.5,0) {Cola de\\la puerta};
+  \node[caja] (torno) at (9.0,0) {Control en torno\\(E2, E3)};
+  \node[rombo] (d2) at (12.1,0) {¿Entrada\\leída?};
+  \node[caja] (i2) at (15.1,0) {I2: repetir\\la lectura};
+  \node[caja] (cam) at (12.1,-3.6) {Camino al\\vomitorio};
+  \node[caja] (vom) at (9.0,-3.6) {Cola y paso\\del vomitorio};
+  \node[rombo] (d3) at (5.9,-3.6) {¿Asiento\\libre?};
+  \node[caja] (i1) at (5.9,-5.7) {I1: conflicto,\\espera acomodador};
+  \node[caja] (e4) at (2.4,-3.6) {E4\\Sentado};
+  \draw[flecha] (e1) -- (d1);
+  \draw[flecha] (d1) -- node[etiq,above] {sí} (cola);
+  \draw[flecha] (d1) -- node[etiq,right] {no} (i4);
+  \draw[flecha] (i4) -| (cola);
+  \draw[flecha] (cola) -- (torno);
+  \draw[flecha] (torno) -- (d2);
+  \draw[flecha] (d2) -- node[etiq,above] {no} (i2);
+  \draw[flecha] (d2) -- node[etiq,right] {sí} (cam);
+  \draw[flecha] (i2) |- (cam);
+  \draw[flecha] (cam) -- (vom);
+  \draw[flecha] (vom) -- (d3);
+  \draw[flecha] (d3) -- node[etiq,above] {sí} (e4);
+  \draw[flecha] (d3) -- node[etiq,right] {no} (i1);
+  \draw[flecha] (i1) -| node[etiq,above,pos=0.25] {resuelto} (e4);
+\end{tikzpicture}
+\caption{Flujo de la entrada: llegada y cola, control en el torno y ubicación en el
+asiento.}
+\label{fig:flujo-entrada}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[caja] (e5) at (0.7,0) {E5: final\\del partido};
+  \node[caja] (lib) at (3.6,0) {Liberación simultánea\\o escalonada};
+  \node[caja] (cs) at (6.9,0) {Camino a\\la salida};
+  \node[caja] (ms) at (9.6,0) {Elige la de\\menos cola};
+  \node[caja] (e6) at (12.4,0) {Cola y paso\\(E6)};
+  \node[caja] (f) at (15.1,0) {Fuera};
+  \foreach \a/\b in {e5/lib,lib/cs,cs/ms,ms/e6,e6/f} \draw[flecha] (\a) -- (\b);
+  \node[caja] (e7) at (0.7,-2.2) {E7\\Alarma};
+  \node[rombo] (d) at (3.6,-2.2) {¿Ya pasó\\el torno?};
+  \node[caja] (ab) at (3.6,-4.3) {No llega o abandona:\\no cuenta};
+  \node[caja] (re) at (6.6,-2.2) {Tiempo de\\reacción};
+  \node[caja] (cr) at (9.4,-2.2) {Camina un 20~\%\\más rápido};
+  \node[caja] (mc) at (12.4,-2.2) {Salida abierta\\con menos cola};
+  \node[caja] (e8) at (15.1,-2.2) {Zona segura\\(E8)};
+  \draw[flecha] (e7) -- (d);
+  \draw[flecha] (d) -- node[etiq,above] {sí} (re);
+  \draw[flecha] (d) -- node[etiq,right] {no} (ab);
+  \foreach \a/\b in {re/cr,cr/mc,mc/e8} \draw[flecha] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Flujo de la salida ordinaria (arriba) y de la evacuación de emergencia
+(abajo).}
+\label{fig:flujo-salida}
+\end{figure}
+
+\oldsubsection{Sucesos}\label{sec:sucesos}
+
+La tabla~\ref{tab:sucesos} resume los sucesos que mueven la simulación. Las
+probabilidades y duraciones de las incidencias son hipótesis, porque no hay datos
+públicos sobre ellas.
+
+\begin{table}[H]
+\centering\small
+\caption{Sucesos principales (E) y de incidencia (I).}
+\label{tab:sucesos}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{5.2cm}Y@{}}
+\toprule
+Suceso & Activación & Efecto \\
+\midrule
+E0. Inicio de réplica & $t=-90$~min & Crear recursos y generar los espectadores \\
+E1. Llegada & Hora de llegada del espectador & Elegir puerta y unirse a su cola \\
+E2. Inicio de control & Torno libre y operativo; primero el de mayor prioridad & Ocupar el torno y registrar la espera \\
+E3. Fin de control & Acaba el servicio (más la relectura) & Liberar el torno y empezar a caminar \\
+E4. Sentado & Cruza el vomitorio sin conflicto, o se resuelve & Registrar el instante y si es entrada tardía \\
+E5. Final del partido & $t=+105$~min & Liberar la salida según la política \\
+E6. Paso por salida & La salida está libre & Registrar la salida \\
+E7. Alarma & $t=+40$~min (solo en X7) & Cerrar accesos, ensanchar salidas y evacuar \\
+E8. Fin de evacuación & El último llega a zona segura & Registrar el tiempo de evacuación \\
+E9. Fin de réplica & Todos fuera o a salvo (límite de 6~h) & Guardar los estadísticos \\
+\midrule
+I1. Conflicto por asiento & Al llegar al asiento, con probabilidad 0,5~\% & Retiene una plaza del vomitorio hasta que un acomodador lo resuelve en Triangular(1,~3,~10)~min \\
+I2. Fallo de lectura & En el torno, con probabilidad 3~\% & Añade Uniforme(5,~15)~s al servicio \\
+I3. Avería de torno & Exponencial de media 240~min & Al quedar libre, el torno se para Uniforme(3,~10)~min \\
+I4. Cierre de puerta & Puerta 1 de la macrozona A, en $t=-30$~min y durante 10~min (solo en X6) & Nadie entra por ella; las llegadas se redirigen o esperan \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\oldsubsection{Estados del espectador y flujo de datos}
+
+Cada espectador está en un solo estado a la vez (figura~\ref{fig:estados}), así que
+en todo momento se cumple la igualdad que se usa para verificar el modelo:
+$N$ = pendientes + en cola + en control + en tránsito + en conflicto + sentados +
+saliendo (o evacuando) + fuera.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[caja] (p) at (0.6,0) {Pendiente};
+  \node[caja] (q) at (3.1,0) {En cola};
+  \node[caja] (c) at (5.5,0) {En control};
+  \node[caja] (t) at (8.1,0) {En tránsito};
+  \node[caja] (s) at (11.0,0) {Sentado};
+  \node[caja] (x) at (13.4,0) {Saliendo};
+  \node[caja] (f) at (15.7,0) {Fuera};
+  \node[caja] (k) at (9.6,-1.9) {En conflicto};
+  \node[caja] (v) at (12.8,-3.4) {Evacuando};
+  \draw[flecha] (p) -- node[etiq,above] {E1} (q);
+  \draw[flecha] (q) -- node[etiq,above] {E2} (c);
+  \draw[flecha] (c) -- node[etiq,above] {E3} (t);
+  \draw[flecha] (t) -- node[etiq,above] {E4} (s);
+  \draw[flecha] (s) -- node[etiq,above] {E5} (x);
+  \draw[flecha] (x) -- node[etiq,above] {E6} (f);
+  \draw[flecha] (t) -- node[etiq,left] {I1} (k);
+  \draw[flecha] (k) -- node[etiq,right] {E4} (s);
+  \draw[flecha,dashed] (s) -- node[etiq,right] {E7} (v);
+  \draw[flecha,dashed] (k) -- node[etiq,below left] {E7} (v);
+  \draw[flecha,dashed] (t) |- node[etiq,below,pos=0.75] {E7} (v);
+  \draw[flecha,dashed] (v) -| node[etiq,below,pos=0.25] {a salvo} (f);
+\end{tikzpicture}
+\caption{Estados del espectador. En discontinua, los cambios que provoca la alarma;
+quien está en cola o en control cuando suena abandona la zona.}
+\label{fig:estados}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[caja] (a) at (0.9,0) {Configuración\\del escenario};
+  \node[caja] (b) at (4.4,0) {Réplica de la\\simulación};
+  \node[caja] (c) at (7.9,0) {Una fila por\\espectador};
+  \node[caja] (d) at (11.3,0) {Indicadores de\\la réplica};
+  \node[caja] (e) at (14.9,0) {Comparación entre\\escenarios (IC)};
+  \foreach \a/\b in {a/b,b/c,c/d,d/e} \draw[flecha] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Flujo de datos: de la configuración a la comparación entre escenarios.}
+\label{fig:datos}
+\end{figure}
+
+\subsection{Variables}\label{sec:variables}
+
+\textbf{Entidades y atributos.} La entidad principal es el espectador, con sus
+atributos iniciales (macrozona, puerta, bloque, grada, grupo, velocidad y
+distancia) y los instantes que se van registrando (llegada, inicio y fin del
+control, asiento y salida). Cada incidencia genera un registro auxiliar con su
+tipo, el recurso afectado y su duración.
+
+\textbf{Variables de estado.} El reloj; la fase (entrada, partido, salida o
+evacuación); por puerta, las personas en cola, los tornos ocupados y averiados y
+si está abierta; las plazas de vomitorio ocupadas; los conflictos en espera de
+acomodador; las personas en cada salida, y cuántos espectadores hay dentro y
+fuera.
+
+\textbf{Variables exógenas controlables.} Son los factores que el gestor puede
+cambiar y que se estudian en los experimentos (tabla~\ref{tab:factores}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Variables de decisión: valor base y niveles estudiados.}
+\label{tab:factores}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Variable de decisión & Valor base & Niveles estudiados & Exp. \\
+\midrule
+Tornos por puerta & 3 & 2, 3 y 4 & X1 \\
+Perfil de llegadas & Base & Base y anticipado & X2 \\
+Disciplina de cola en los tornos & FIFO & FIFO y prioridad no expulsiva & X3 \\
+Política de salida & Simultánea & Simultánea y escalonada (3~min) & X4 \\
+Acomodadores por macrozona & 6 & 3, 6 y 9 & X5 \\
+Redirección ante el cierre de puerta & Activa & Inactiva y activa & X6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Variables exógenas no controlables.} Sin muestras del sistema real para un
+ajuste estadístico, se usan distribuciones teóricas: triangular cuando se estiman
+mínimo, moda y máximo; uniforme si solo se conoce el rango; exponencial para los
+tiempos entre fallos, y normal truncada para la velocidad.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Parámetros y distribuciones de entrada.}
+\label{tab:parametros}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.5cm}Y>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+Variable & Valor o distribución & Origen \\
+\midrule
+Espectadores & 48.775; 25~\% por macrozona & F2; hipótesis \\
+Puertas y tornos & 24 puertas (6 por macrozona), 3 tornos en cada una & F2; hipótesis \\
+Vomitorios & 10 por macrozona, 8 plazas cada uno & Hipótesis \\
+Acomodadores & 6 por macrozona & Hipótesis \\
+Salidas & 6 por macrozona, de 4~m; 66 personas por metro y minuto & Hipótesis; F5 \\
+Apertura, inicio y final & $t=-90$, $0$ y $+105$~min & F3 \\
+Evacuación & Anchura de las salidas $\times$~1,3; velocidad $\times$~1,2 & Hipótesis \\
+Grupos & 88~\% estándar; 10~\% mayores (velocidad $\times$~0,8); 2~\% movilidad reducida (velocidad $\times$~0,5) & Hipótesis \\
+\midrule
+Hora de llegada & Franja según la tabla~\ref{tab:perfil} e instante uniforme en ella & Inspirado en F2 \\
+Servicio en torno & Triangular(2,~4,~6)~s & F2 \\
+Velocidad de marcha & Normal(1,45;~0,23)~m/s truncada en [0,6;~2,2] & F2 \\
+Distancia de puerta a asiento & Uniforme(60,~180)~m, la misma para salir & Hipótesis \\
+Paso por el vomitorio & Triangular(5,~10,~20)~s & Hipótesis \\
+Reacción a la alarma & Triangular(30,~60,~120)~s & Hipótesis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Perfil de llegadas base y anticipado (X2). En X2, un 30~\% de quienes
+llegarían en los últimos 30~min adelanta su llegada a las franjas de $-60$ a $-30$.}
+\label{tab:perfil}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Franja (min) & Base (\%) & Base (pers/min) & X2 (\%) & X2 (pers/min) \\
+\midrule
+$-90$ a $-75$ & 4 & 130 & 4 & 130 \\
+$-75$ a $-60$ & 6 & 195 & 6 & 195 \\
+$-60$ a $-45$ & 9 & 293 & 17,4 & 566 \\
+$-45$ a $-30$ & 16 & 520 & 24,4 & 793 \\
+$-30$ a $-15$ & 28 & 910 & 19,6 & 637 \\
+$-15$ a 0 & 28 & 910 & 19,6 & 637 \\
+0 a 15 & 7 & 228 & 7 & 228 \\
+15 a 30 & 2 & 65 & 2 & 65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Variables endógenas.} Se recogen con tres tipos de estadísticos: por
+observación (espera, acceso, salida o evacuación de cada espectador), ponderados en
+el tiempo (longitud de cola, tornos ocupados) y por réplica (un valor de cada
+indicador). Los espectadores de una misma réplica no son independientes entre sí,
+de modo que la inferencia se hace sobre los valores por réplica.
+
+\textbf{Recursos.} Tornos (FIFO o con prioridad no expulsiva), vomitorios (FIFO; un
+conflicto retiene una plaza), acomodadores (por orden de llegada de los conflictos)
+y salidas (cada espectador elige la de su macrozona con menos personas).
+
+\subsection{Comprobación previa de capacidad}\label{sec:previa}
+
+Antes de programar se calculó a mano si el sistema aguanta. Un torno atiende de
+media en $4 + 0{,}03\times 10 = 4{,}3$~s y está operativo el 97~\% del tiempo, es
+decir, 13,6~pers/min; los 72 tornos, 978~pers/min. Frente a las 910 llegadas por
+minuto de la punta, la intensidad de tráfico es $\rho\approx 0{,}93$: el sistema
+aguanta, pero muy cargado. Con 2 tornos por puerta $\rho\approx 1{,}40$; con 4,
+$\rho\approx 0{,}70$; con la llegada anticipada, $\rho\approx 0{,}81$. Los
+vomitorios (411~pers/min por macrozona frente a los 245 que dejan pasar los
+tornos) solo pueden ser un problema cuando hay conflictos.
+
+En la salida ordinaria cada macrozona necesita 7,7~min solo para cruzar sus
+salidas. En la evacuación, 5,9~min (7,1 con una salida bloqueada), a los que se
+suman la reacción y el recorrido: por eso la referencia de 8~minutos de P8 queda
+en el límite.
+
+\subsection{Experimentos previstos}\label{sec:experimentos}
+
+Se parte de un escenario base X0 y cada experimento cambia un solo factor, con las
+mismas semillas, para que las diferencias se deban solo a él. La sensibilidad S1
+comprueba si las respuestas se mantienen al cambiar los parámetros inciertos.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experimentos, factor que cambian y pregunta a la que responden.}
+\label{tab:experimentos}
+\begin{tabularx}{\textwidth}{@{}lY>{\raggedright\arraybackslash}p{3.7cm}l@{}}
+\toprule
+Exp. & Escenario & Factor que cambia & Pregunta \\
+\midrule
+X0 & Base: 3 tornos por puerta, FIFO, perfil base, salida simultánea; I1--I3 activas, sin cierre de puerta ni alarma & --- & P1 \\
+X1 & 2 y 4 tornos por puerta & Capacidad de acceso & P2 \\
+X2 & Llegada anticipada & Perfil de llegadas & P3 \\
+X3 & Prioridad en el torno para mayores y personas con movilidad reducida & Regla de cola & P4 \\
+X4 & Grada superior 3~min después que la inferior & Política de salida & P5 \\
+X5 & Conflictos al 1~\% con 3, 6 y 9 acomodadores por macrozona & I1 y personal & P6 \\
+X6 & Cierre de puerta sin y con redirección & I4 & P7 \\
+X7 & Alarma en $t=+40$ con todas las salidas y con una bloqueada & Emergencia & P8 \\
+S1 & Aforo $\pm$10~\%, velocidad $\pm$15~\% y servicio $\pm$25~\% sobre X0 & Parámetros inciertos & Todas \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -37,6 +37,10 @@
 \usepackage{needspace}
 % Títulos en negro. \needspace pasa el título a la página siguiente si en la
 % actual no caben el título y unas líneas de su texto (no se quedan solos al pie).
+% Bloques de la memoria (análisis, implementación, experimentos, conclusiones).
+\addto\captionsspanish{\renewcommand{\partname}{Bloque}}
+\titleformat{\part}[hang]{\needspace{14\baselineskip}\titlefont\LARGE\color{black}}{\partname~\thepart.}{0.5em}{}
+\titlespacing*{\part}{0pt}{1.8em}{0.8em}
 \titleformat{\section}{\needspace{8\baselineskip}\titlefont\Large\color{black}}{\thesection.}{0.6em}{}
 \titleformat{\subsection}{\needspace{6\baselineskip}\bfseries\large\color{black}}{\thesubsection.}{0.6em}{}
 \titleformat{\subsubsection}{\needspace{5\baselineskip}\bfseries\color{black}}{}{0em}{}
@@ -73,6 +77,19 @@
 \usepackage{enumitem}
 \setlist{itemsep=0.2em,topsep=0.3em}
 \usepackage{makecell}
+% Diagramas de flujo y de estados.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\tikzset{
+  caja/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,
+    minimum height=0.85cm,inner xsep=4pt,inner ysep=3pt,fill=black!4},
+  rombo/.style={draw,diamond,aspect=1.8,align=center,font=\scriptsize,
+    inner sep=0.5pt,fill=black!4},
+  flecha/.style={-{Stealth[length=2mm]}},
+  etiq/.style={font=\scriptsize,inner sep=2pt}}
+% Órdenes, salidas de consola y extractos de código.
+\usepackage{fancyvrb}
+\fvset{samepage=true,fontsize=\scriptsize,frame=single,framesep=2mm,rulecolor=\color{grisclaro}}
 \renewcommand{\cellalign}{tl}
 \renewcommand{\theadfont}{\normalsize}
 \usepackage{xurl}
@@ -93,6 +110,9 @@
 % Fecha de entrega de la memoria.
 \newcommand{\fechaentrega}{11 de diciembre de 2026}
 
+\makeatletter
+\renewcommand*{\numberline}[1]{\hb@xt@\dimexpr\@tempdima\relax{#1.\hfil}\hspace{0.25em}}
+\makeatother
 \begin{document}
 
 % --- Portada (misma estructura que la Parte 1) --------------------------------
@@ -119,18 +139,33 @@
   \end{tabular}
 \end{titlepage}
 
-% Índice compacto: que quepa en una página, como en la Parte 1.
+% Índice compacto.
 \begingroup\setlength{\parskip}{0pt}\linespread{0.95}\selectfont
 \tableofcontents
 \endgroup
 \newpage
 
 \input{01_introduccion}
-\input{02_modelo}
+
+\part{Análisis}
+\input{01b_analisis}
 \input{03_desviaciones}
+
+\FloatBarrier
+\part{Implementación}
+\input{02_modelo}
+\input{02b_ejecucion}
 \input{04_verificacion}
+
+\FloatBarrier
+\addtocontents{toc}{\protect\newpage}
+\part{Experimentos}
+\input{04b_diseno_experimental}
 \input{05_resultados}
 \input{06_sensibilidad}
+
+\FloatBarrier
+\part{Conclusiones}
 \input{07_conclusiones}
 \input{08_referencias}
 
