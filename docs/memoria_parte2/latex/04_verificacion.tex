@@ -1,365 +1,187 @@
 \section{Verificación y validación}\label{sec:verificacion}
 
-La Parte 1 fijó cinco criterios de verificación y validación: conservación,
-orden temporal, capacidad de los recursos, casos límite y ritmo de paso por
-torno. Como no hay datos reales de colas ni de salidas, la validación consiste en
-comprobar que el modelo reproduce la comprobación previa de capacidad de la
-Parte 1 y las distribuciones que esta fija, y que se comporta como predice la
-teoría de colas. Las cifras proceden de la campaña definitiva, cuyo diseño se
-explica en la sección~\ref{sec:campana-seccion}.
+En la Parte 1 fijamos cinco criterios para comprobar el modelo: conservación, orden
+temporal, capacidad de los recursos, casos límite y ritmo de paso por torno. Como
+no tenemos datos reales de colas ni de salidas, hemos comprobado que el programa
+hace lo que especificamos y que se comporta como predice la teoría de colas.
 
 \subsection{Conservación, orden temporal y capacidad}\label{sec:conservacion}
 
 \begin{itemize}
-  \item \textbf{Conservación.} Las pruebas automáticas comprueban que cada
-    espectador está en un único estado en cada transición, que es la igualdad de
-    la Parte 1 persona a persona y no solo en la suma. En los datos definitivos,
-    en las 2.605 réplicas sin alarma todos los espectadores generados entran, se
-    sientan y salen, sin ninguno pendiente; en las 360 réplicas de X7 todos quedan
-    a salvo (a $t=+40$ ya no hay cola exterior y nadie abandona).
-  \item \textbf{Orden temporal.} Se comprueba llegada $\le$ inicio del control
-    $\le$ fin del control $\le$ llegada al vomitorio $\le$ asiento $\le$ salida.
-  \item \textbf{Capacidad.} Ningún torno atiende a más personas que su
-    capacidad, también con averías; nunca hay más de 8 personas en un vomitorio,
-    un conflicto retiene su plaza, cada macrozona usa solo sus acomodadores y cada
-    salida deja pasar una persona cada 0,227~s.
+  \item \textbf{Conservación.} Cada espectador está siempre en un único estado y nadie
+    se pierde. En las 2.605 réplicas sin alarma todo el público entra, se sienta y
+    sale, y en las 360 réplicas con alarma todos acaban a salvo.
+  \item \textbf{Orden temporal.} Cada espectador llega, empieza el control, lo termina,
+    cruza el vomitorio, se sienta y sale, siempre en ese orden.
+  \item \textbf{Capacidad.} Ningún torno atiende a más de una persona a la vez, nunca
+    hay más de 8 personas en un vomitorio y cada salida respeta su ritmo de paso.
 \end{itemize}
 
-Las tablas agregadas de la campaña no permiten reconstruir cada transición de las
-2.965 réplicas; esa evidencia procede de la auditoría hecha al simular, de las
-pruebas automáticas y de las reproducciones individuales.
+\subsection{Factor de utilización y espera}\label{sec:rho}
 
-\subsection{Capacidad de los tornos}\label{sec:capacidad}
+En el apartado~\ref{sec:previa} calculamos a mano el factor de utilización $\rho$ de
+los tornos en la media hora punta. Según la teoría de colas, si $\rho<1$ los tornos
+dan abasto y las colas son pasajeras, y si $\rho>1$ la cola crece mientras dura la
+punta. La tabla~\ref{tab:rho} muestra que el modelo se comporta así: cuanto mayor es
+$\rho$, mayor es la espera.
 
-La Parte 1 estimó la capacidad real de un torno en 13,6~pers/min: servicio medio
-de $4 + 0{,}03\times 10 = 4{,}3$~s con la relectura, y un 97,4~\% del tiempo
-operativo por las averías ($240/(240+6{,}5)$). El cálculo analítico reproduce
-esas cifras: servicio medio 4,30~s, disponibilidad 0,974, 13,59~pers/min por
-torno y 978~pers/min con los 72 tornos. En los datos de X0 ($n=180$) se
-comprueban los dos componentes por separado:
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
-\caption{Componentes de la capacidad en X0 ($n=180$).}
-\label{tab:componentes}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Componente & Teórico & Modelo (IC 95~\%) \\
-\midrule
-Espectadores con relectura & 3,00~\% & 3,001 $\pm$ 0,011~\% \\
-Averías por réplica (72 tornos, de la apertura al final) & 59,4 & 60,1 $\pm$ 1,0 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ambos valores teóricos quedan dentro del intervalo. El ritmo resultante se midió
-en los periodos con cola sostenida, en los que los tornos no paran por falta de
-público: en una réplica de X1 con 2 tornos, idéntica a la de la campaña, salen
-13,54~pers/min por torno, un 0,4~\% por debajo de los 13,59 teóricos. Sin
-incidencias, el ritmo medido es de 14,98~pers/min (teórico 15,00). Los
-vomitorios admiten 411~pers/min por macrozona frente a los 245 que dejan pasar los
-tornos, de modo que no son un cuello de botella en la entrada sin conflictos.
-
-\subsection{Intensidad de tráfico y espera}\label{sec:rho}
-
-La intensidad de tráfico es $\rho = \lambda_{\text{pico}}/\text{capacidad}$, con
-$\lambda_{\text{pico}}$ la tasa de llegadas en la franja más cargada. Para
-contrastarla con la espera observada se construyó un \emph{modelo fluido} de cada
-puerta: llegadas y servicio como caudales continuos, con la capacidad media de
-13,59~pers/min por torno. Ignora la variabilidad: con $\rho<1$ predice espera
-nula y con $\rho>1$ una espera que crece a ritmo $\rho-1$ (minutos de espera por
-minuto de reloj) mientras dura la sobrecarga y que después se reduce hasta
-vaciarse. La simulación debe quedar algo por encima.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Intensidad de tráfico frente a la espera (min). Espera fluida: modelo
-determinista; observada: media de las réplicas con IC del 95~\%.}
+\caption{Factor de utilización en la punta y espera observada en la simulación.}
 \label{tab:rho}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Escenario & $n$ & $\rho$ & Espera fluida & Espera observada & Percentil 95 observado \\
-\midrule
-X1 (4 tornos) & 183 & 0,70 & 0 & 0,016 $\pm$ 0,001 & 0,076 $\pm$ 0,002 \\
-S1 (servicio $-$25~\%) & 219 & 0,71 & 0 & 0,031 $\pm$ 0,002 & 0,129 $\pm$ 0,006 \\
-X2 (llegada anticipada) & 138 & 0,81 & 0 & 0,050 $\pm$ 0,003 & 0,209 $\pm$ 0,012 \\
-S1 (aforo $-$10~\%) & 247 & 0,84 & 0 & 0,090 $\pm$ 0,004 & 0,489 $\pm$ 0,032 \\
-X0 (base) & 180 & 0,93 & 0 & 0,192 $\pm$ 0,008 & 1,150 $\pm$ 0,068 \\
-S1 (aforo $+$10~\%) & 73 & 1,02 & 0,205 & 0,486 $\pm$ 0,022 & 2,438 $\pm$ 0,130 \\
-S1 (servicio $+$25~\%) & 30 & 1,15 & 1,304 & 1,402 $\pm$ 0,050 & 4,919 $\pm$ 0,211 \\
-X1 (2 tornos) & 30 & 1,40 & 3,826 & 4,016 $\pm$ 0,078 & 11,764 $\pm$ 0,266 \\
-\bottomrule
+\begin{tabular}{|l|r|r|r|}
+\hline
+\textbf{Escenario} & \textbf{$\rho$} & \textbf{Espera media (min)} & \textbf{Percentil 95 (min)} \\
+\hline
+X1 (4 tornos) & 0,70 & 0,02 & 0,08 \\
+X2 (llegada anticipada) & 0,81 & 0,05 & 0,21 \\
+X0 (base) & 0,93 & 0,19 & 1,15 \\
+S1 (aforo $+$10~\%) & 1,02 & 0,49 & 2,44 \\
+S1 (servicio $+$25~\%) & 1,15 & 1,40 & 4,92 \\
+X1 (2 tornos) & 1,40 & 4,02 & 11,76 \\
+\hline
 \end{tabular}
 \end{table}
 
-\begin{itemize}
-  \item \textbf{La espera crece con $\rho$.} En los ocho escenarios sin cierre y
-    con entrada distinta, el orden de las esperas medias es exactamente el de
-    $\rho$.
-  \item \textbf{Con $\rho$ muy por debajo de 1} (X1 con 4 tornos, servicio
-    $-$25~\% y X2) la espera
-    media es de 1 a 3~s: lo observado es solo la variabilidad.
-  \item \textbf{Con $\rho \approx 0{,}93$} (X0) la espera media es de 11,5~s y el
-    percentil 95 de 1,15~min. Hay picos de cola por la variabilidad, pero no
-    acumulación sostenida.
-  \item \textbf{Con $\rho \approx 1$} (aforo $+$10~\%) el fluido predice
-    0,21~min y se observan 0,49: en el entorno de $\rho=1$ domina la variabilidad
-    y el fluido es solo una cota inferior.
-  \item \textbf{Caso límite saturado} (X1 con 2 tornos, $\rho=1{,}40$). La espera
-    crece sin cota durante la punta ($-30$ a 0~min) y se vacía después. El fluido
-    predice una espera máxima de $(\rho-1)\times 30 \approx 11{,}9$~min, dentro del
-    intervalo del percentil 95 observado (11,764~$\pm$~0,266~min). La espera media
-    coincide con una desviación del 5~\% (3,826 fluido frente a
-    4,016~$\pm$~0,078 observado), y con el servicio $+$25~\% la desviación es
-    del 7~\%; en ambos casos lo observado queda por encima, como se espera.
-    Que un modelo construido con 13,59~pers/min reproduzca la espera de los
-    escenarios saturados confirma de forma independiente la capacidad efectiva.
-  \item \textbf{$\rho$ de X2 = 0,81.} La espera observada en X2 (0,050~min) queda
-    entre la de $\rho=0{,}70$ (0,016) y la de $\rho=0{,}84$ (0,090), coherente con
-    0,81 y no con el 0,65 de la Parte 1.
-  \item \textbf{Cierre de puerta en $t=-30$} (X6). Para quienes llegan a A-1
-    durante el cierre, el fluido predice 9,66~min sin redirección y se observan
-    9,626~$\pm$~0,120 ($n=45$), dentro del intervalo. Con redirección predice
-    0,59~min y se observan 0,543~$\pm$~0,026 ($n=199$): coincide con una
-    desviación del 8~\%, en este caso por debajo, porque ir a la puerta con menos
-    cola reparte mejor que el reparto igual que supone el fluido.
-\end{itemize}
-
-\subsection{Distribuciones de entrada}\label{sec:repartos}
-
-Se regeneraron, sin simular, los espectadores de las réplicas de X0 (180) y X2
-(138) con sus semillas, y se contrastaron con las proporciones de la Parte 1
-mediante $\chi^2$:
-
-\begin{table}[htbp]
-\centering\small
-\caption{Contraste $\chi^2$ de los repartos de entrada con la Parte 1.}
-\label{tab:repartos}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Reparto & Réplicas & \makecell[r]{Desviación\\máxima} & \makecell[r]{$p$ ($\chi^2$\\agregado)} & \makecell[r]{Réplicas\\con $p<0{,}05$} \\
-\midrule
-Perfil por franjas, X0 & 180 & 0,010 p.\,p. & 0,62 & 3,3~\% \\
-Perfil por franjas, X2 & 138 & 0,018 p.\,p. & 0,37 & 3,6~\% \\
-Grupos 88/10/2~\%, X0 & 180 & 0,015 p.\,p. & 0,28 & 5,0~\% \\
-Macrozonas 25~\%, los 19 escenarios & 2.965 & 0,006 p.\,p. & 0,21 & 5,5~\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ningún reparto se rechaza y la fracción de réplicas rechazadas al 5~\% ronda el
-5~\%, lo esperado si las proporciones son las de la Parte 1. Las réplicas
-regeneradas dan exactamente los recuentos por macrozona de la campaña.
-
-\subsection{Salida y evacuación frente a la Parte 1}
-
-Para aislar el paso por las salidas, una prueba usa una macrozona ($N/4$, unas
-12.194 personas) que llega junta a las salidas, con 1~m de recorrido y 1~s de
-reacción:
-
-\begin{table}[htbp]
-\centering\small
-\caption{Paso por las salidas de una macrozona frente a la Parte 1.}
-\label{tab:salidas}
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Caso & Salidas & Paso por persona & Parte 1 & Modelo \\
-\midrule
-Salida ordinaria & 6 de 4~m & 0,227~s & 7,7~min & 7,7~min \\
-Evacuación & 6 de 5,2~m & 0,175~s & 5,9~min & 5,9~min \\
-Evacuación con una salida bloqueada & 5 de 5,2~m & 0,175~s & 7,1~min & 7,1~min \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Estas cifras miden solo el paso por las salidas. Los tiempos del partido completo
-(sección~\ref{sec:resultados}) son mayores porque incluyen la marcha, la reacción
-y el reparto aleatorio del público; no se han ajustado parámetros para que ambos
-coincidan.
+El caso de 2 tornos permite una comprobación más concreta. Con $\rho=1{,}40$ llega un
+40~\% más de público del que se puede atender, de modo que la espera crece 0,40~minutos
+por cada minuto de punta. Al cabo de 30~minutos, la espera máxima teórica es de
+$0{,}40 \times 30 \approx 12$~minutos, muy parecida a los 11,76 del percentil 95
+simulado.
 
 \subsection{Casos límite}\label{sec:limites}
 
-\begin{table}[htbp]
+También hemos llevado el modelo a situaciones extremas en las que se sabe de antemano
+qué debe ocurrir.
+
+\begin{table}[H]
 \centering\small
-\caption{Casos límite comprobados con pruebas automáticas o réplicas específicas.}
+\caption{Casos límite comprobados.}
 \label{tab:limites}
-\begin{tabularx}{\textwidth}{@{}p{5cm}Y@{}}
-\toprule
-Caso & Resultado \\
-\midrule
-Muchos tornos, sin incidencias & Espera prácticamente nula (percentil 95 $<$ 0,01~min) y exactamente 0 con la misma demanda \\
-2 tornos ($\rho=1{,}40$) & La espera crece en la punta con pendiente $\rho-1\approx 0{,}40$~min por minuto (tolerancia 15~\%) \\
-4 tornos ($\rho=0{,}70$) & Sin tendencia en la punta y espera media $<$ 0,1~min \\
-2, 3 y 4 tornos & El percentil 95 y la utilización decrecen con el número de tornos \\
-Cierre en $-30$ sin redirección & Espera de los afectados próxima al fluido ($\approx$ 9,7~min) \\
-Cierre en $-30$ con redirección & Espera $<$ 1,5~min y al menos 5 veces menor que sin ella \\
-Acomodadores casi ilimitados (5 réplicas) & La duración media de un conflicto baja a 4,62~min, la media teórica de la resolución (4,67): la saturación con pocos acomodadores se debe a que faltan, no a un error del modelo \\
-X7 con todas las salidas, réplicas que no vacían en 8~min & Solo llega tarde una persona, siempre PMR y sin cola en la salida; sin las PMR, el vaciado nunca pasa de 7,36~min \\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|Y|Y|}
+\hline
+\textbf{Caso} & \textbf{Qué debe ocurrir} & \textbf{Qué ocurre en el modelo} \\
+\hline
+Muchos tornos y sin incidencias & No hay esperas & La espera es prácticamente nula \\
+\hline
+2, 3 y 4 tornos por puerta & La espera baja al añadir tornos & Baja en cada paso \\
+\hline
+Cierre de puerta sin redirección & Quien llega al cerrar espera casi los 10~min & Los afectados esperan 9,6~min de media \\
+\hline
+Cierre de puerta con redirección & La espera es mucho menor & Los afectados esperan 0,5~min de media \\
+\hline
+Acomodadores casi ilimitados & El conflicto dura solo lo que se tarda en resolverlo (4,67~min de media) & Dura 4,62~min de media \\
+\hline
 \end{tabularx}
 \end{table}
 
-\subsection{Reproducibilidad y números aleatorios comunes}\label{sec:reproducibilidad}
+\subsection{Reproducibilidad y datos de entrada}\label{sec:reproducibilidad}
 
 \begin{itemize}
-  \item \textbf{Misma semilla, mismos resultados.} Se repitió una réplica de cada
-    uno de los 19 escenarios con su semilla original: los 21 indicadores y los
-    datos de auditoría coinciden en todos los casos. Repetir una réplica comprueba
-    la reproducibilidad, pero no añade réplicas a la campaña.
-  \item \textbf{Números comunes.} En los escenarios que no modifican la entrada
-    (X4, X5 con 3, 6 y 9 acomodadores, las dos variantes de X7 y S1 de
-    velocidad), los indicadores de entrada (espera media, percentil 95, cola
-    máxima, relecturas) son idénticos a los de X0 en las 180 semillas comunes. El
-    número de relecturas coincide también en X1, X2, X3 y X6.
-  \item \textbf{Efecto sobre la precisión.} La correlación entre escenarios
-    emparejados es siempre positiva, así que emparejar nunca empeora el intervalo
-    de una diferencia. En X6 (con frente a sin redirección, correlación 0,94) la
-    varianza de la diferencia baja al 7~\% de la que tendría con muestras
-    independientes y el intervalo se estrecha 3,7 veces; entre X1 o X2 y X0 la
-    ganancia es pequeña (de 1,07 a 1,20 veces), porque sus varianzas son muy
-    distintas.
+  \item \textbf{Misma semilla, mismos resultados.} Hemos repetido una réplica de cada
+    uno de los 19 escenarios con su semilla original, y todos los indicadores
+    coinciden.
+  \item \textbf{Mismo público.} En los escenarios que no cambian la entrada (X4, X5, X7 y
+    S1 de velocidad), las esperas en los tornos son idénticas a las de X0, como debe
+    ser.
+  \item \textbf{Distribuciones de entrada.} Hemos comparado los espectadores generados
+    con las proporciones de la especificación (perfil de llegadas, grupos y
+    macrozonas) mediante el test $\chi^2$. En ningún caso se rechaza el ajuste
+    ($p \ge 0{,}21$).
 \end{itemize}
 
-\subsection{Validación frente a la Parte 1}
+\subsection{Comparación con los cálculos de la Parte 1}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
-\caption{Validación de coherencia con la comprobación previa de la Parte 1.}
+\caption{Cálculos de la Parte 1 frente a los resultados del modelo.}
 \label{tab:validacion}
-\begin{tabularx}{\textwidth}{@{}p{4.2cm}p{2.7cm}Yp{2.2cm}@{}}
-\toprule
-Magnitud & Parte 1 & Modelo & ¿Coincide? \\
-\midrule
-Servicio medio con relectura & 4,3~s & 4,30~s; relectura en el 3,001~$\pm$~0,011~\% & Sí \\
-Torno operativo & 97~\% & 97,4~\%; 60,1~$\pm$~1,0 averías frente a 59,4 & Sí \\
-Capacidad por torno & 13,6~pers/min & 13,59; 13,54 medido con cola & Sí \\
-Capacidad total & 978~pers/min & 978 & Sí \\
-$\rho$ con 2 / 3 / 4 tornos & 1,40 / 0,93 / 0,70 & 1,40 / 0,93 / 0,70 & Sí \\
-$\rho$ de X2 & 0,65 & 0,81 & No: error de la Parte 1 \\
-Vomitorios frente a tornos & 411 frente a 245~pers/min & 411 y 245 & Sí \\
-Repartos de entrada & 25~\%; perfil; 88/10/2~\% & $\chi^2$, $p \ge 0{,}21$ & Sí \\
-Paso por salidas & 7,7 / 5,9 / 7,1~min & 7,7 / 5,9 / 7,1~min & Sí \\
-Instante del cierre & $t=-20$~min & $t=-30$~min & No: cambio decidido \\
-Ritmo por torno según la fuente F2 & unos 4~s, 15~pers/min & 14,98~pers/min sin incidencias & Sí con la cifra que cita la Parte 1 \\
-\bottomrule
+\begin{tabularx}{\textwidth}{|Y|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
+\textbf{Magnitud} & \textbf{Parte 1} & \textbf{Modelo} & \textbf{¿Coincide?} \\
+\hline
+Servicio medio en torno & 4,3~s & 4,3~s & Sí \\
+Capacidad de un torno & 13,6~pers/min & 13,5~pers/min & Sí \\
+Entradas que hay que releer & 3~\% & 3,0~\% & Sí \\
+$\rho$ con 2, 3 y 4 tornos & 1,40, 0,93 y 0,70 & 1,40, 0,93 y 0,70 & Sí \\
+$\rho$ con llegada anticipada & 0,65 & 0,81 & No, era un error \\
+Paso por las salidas & 7,7~min & 7,7~min & Sí \\
+Paso en evacuación & 5,9~min & 5,9~min & Sí \\
+Con una salida bloqueada & 7,1~min & 7,1~min & Sí \\
+\hline
 \end{tabularx}
 \end{table}
 
-\paragraph{Límites de la validación.} La Parte 1 pedía comprobar que el ritmo por
-torno coincide con la fuente F2. El contraste se ha hecho con la cifra que la
-Parte 1 atribuye a F2 (unos 4~s por persona, 15~pers/min por torno); esa cifra no
-se ha vuelto a comprobar en el artículo original, así que el contraste no es una
-validación independiente de F2. En
-general, la validación comprueba que el modelo hace lo que la Parte 1 especifica
-y lo que predice la teoría de colas; no demuestra que reproduzca las colas reales
-de San Mamés. El perfil de llegadas y los parámetros de las incidencias son
-hipótesis: la verificación muestra que el modelo los aplica bien, no que sean
-ciertos.
+Los tiempos de paso por las salidas se han medido en una prueba aparte, sin contar la
+marcha ni la reacción. Por eso en los experimentos completos el vaciado es algo más
+largo.
 
 \subsection{Síntesis de la verificación y la validación}\label{sec:vv}
 
-Las comprobaciones de esta sección se ordenan aquí por los tres niveles del
-modelo: el conceptual (la Parte 1), el lógico (sucesos, relaciones y
-estadísticos) y el de simulación (el programa). \emph{Verificar} es comprobar que
-la lógica se ha implementado correctamente; \emph{validar}, que el modelo es una
-representación creíble del sistema para el propósito del estudio. El modelo
-conceptual solo se valida; los otros dos se verifican y se validan.
+\emph{Verificar} es comprobar que el modelo está bien construido, y \emph{validar}, que
+representa bien el sistema real. En la tabla~\ref{tab:vv} respondemos a las
+preguntas de verificación (V) y validación (Val) de cada nivel del modelo.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Preguntas de verificación (V) y validación (Val) por nivel del modelo, y dónde se responden.}
+\caption{Preguntas de verificación (V) y validación (Val) por nivel del modelo.}
 \label{tab:vv}
-\begin{tabularx}{\textwidth}{@{}p{1.2cm}p{5.4cm}Y@{}}
-\toprule
- & Pregunta & Evidencia \\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Modelo conceptual}}\\
-Val & ¿Contiene los elementos, sucesos y relaciones relevantes? &
-Entidades, eventos E0--E9 e I1--I4, variables y tabla de lo que queda fuera del
-modelo (sección~\ref{sec:analisis}); hipótesis que la Parte 1 no precisaba
-(tabla~\ref{tab:hipotesis}). \\
-Val & ¿Podrá responder a las cuestiones planteadas? &
-Experimentos y preguntas (tabla~\ref{tab:experimentos}); P1--P8 se responden en
-la sección~\ref{sec:resultados}. \\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Modelo lógico}}\\
-V & ¿Están los sucesos representados correctamente? &
-Cada evento es un paso del proceso del espectador o un proceso auxiliar
-(sección~\ref{sec:modelo}); orden temporal de los instantes de cada espectador
-(apartado~\ref{sec:conservacion}). \\
-V & ¿Son correctas las fórmulas y las relaciones? &
-Conservación persona a persona (apartado~\ref{sec:conservacion}); capacidad
-analítica de los tornos (apartado~\ref{sec:capacidad}); intensidad de tráfico y
-espera fluida (apartado~\ref{sec:rho}); paso por las salidas
-(tabla~\ref{tab:salidas}). \\
-V & ¿Están bien formuladas las medidas estadísticas? &
-Definición de cada indicador dentro de la réplica (tabla~\ref{tab:indicadores});
-intervalos y diferencias emparejadas entre réplicas
-(apartado~\ref{sec:campana}). \\
-Val & ¿Incluye todos los elementos y relaciones del modelo conceptual? &
-Sección~\ref{sec:modelo}; todo lo que difiere de la Parte 1 se recoge con su
-motivo en la sección~\ref{sec:desviaciones}. \\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Modelo de simulación}}\\
-V & ¿Contiene el código todos los aspectos del modelo lógico? &
-Un módulo por fase del sistema; todos los parámetros en la configuración, que
-se valida al cargarla (sección~\ref{sec:modelo}). \\
-V & ¿Se calculan bien las estadísticas y las fórmulas? &
-Pruebas automáticas con indicadores e intervalos calculados a mano; repetición de
-una réplica por escenario con los 21 indicadores idénticos
-(apartado~\ref{sec:reproducibilidad}). \\
-V & ¿Tiene errores de codificación? &
-Pruebas automáticas de conservación, orden, capacidad y casos límite
-(apartados~\ref{sec:conservacion} y~\ref{sec:limites}); números aleatorios
-comunes comprobados entre escenarios. \\
-Val & ¿Es una representación válida del sistema real? ¿Reproduce su comportamiento? &
-Coincide con la comprobación previa de capacidad de la Parte 1 y con el ritmo por
-torno que esta toma de F2 (tabla~\ref{tab:validacion}). No hay datos reales de
-colas ni de salidas con los que compararlo (ver más abajo). \\
-Val & ¿Es creíble para los expertos del sistema? &
-No se ha podido consultar a personal del estadio. \\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{5.2cm}|Y|}
+\hline
+\textbf{Tipo} & \textbf{Pregunta} & \textbf{Respuesta} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Modelo conceptual}}\\
+\hline
+Val & ¿Contiene los elementos y sucesos relevantes? &
+Sí. Los recogemos en la sección~\ref{sec:analisis}, junto con lo que hemos dejado
+fuera. \\
+\hline
+Val & ¿Puede responder a las preguntas? &
+Sí. Cada pregunta tiene su experimento (tabla~\ref{tab:experimentos}). \\
+\hline
+\multicolumn{3}{|l|}{\textit{Modelo lógico}}\\
+\hline
+V & ¿Están bien representados los sucesos? &
+Sí. Se cumple siempre el orden temporal (apartado~\ref{sec:conservacion}). \\
+\hline
+V & ¿Son correctas las fórmulas y relaciones? &
+Sí. Se cumplen la conservación y los cálculos teóricos (apartado~\ref{sec:rho}). \\
+\hline
+Val & ¿Incluye todo el modelo conceptual? &
+Sí, con los cambios que explicamos en la sección~\ref{sec:desviaciones}. \\
+\hline
+\multicolumn{3}{|l|}{\textit{Modelo de simulación}}\\
+\hline
+V & ¿Contiene el código todo el modelo lógico? &
+Sí. Hay un módulo para cada fase del sistema (tabla~\ref{tab:modulos}). \\
+\hline
+V & ¿Se calculan bien las estadísticas? &
+Sí. Las hemos comparado con casos pequeños calculados a mano. \\
+\hline
+V & ¿Tiene errores de programación? &
+No hemos encontrado ninguno. Pasan las 454 pruebas automáticas. \\
+\hline
+Val & ¿Reproduce el sistema real? &
+Solo en parte. Coincide con el ritmo de paso por torno que tomamos de F2, pero no
+tenemos datos reales de colas ni de salidas. \\
+\hline
+Val & ¿Es creíble para los expertos? &
+No hemos podido consultarlo con personal del estadio. \\
+\hline
 \end{tabularx}
 \end{table}
 
-\paragraph{Técnicas de verificación empleadas.} El programa está organizado en
-módulos, uno por fase del sistema (entrada, ubicación, salida y evacuación) más
-los de incidencias, indicadores y estadística. Las pruebas automáticas van
-de los módulos básicos (llegadas, tornos, vomitorios, salidas) a la réplica
-completa e incluyen casos pequeños sin aleatoriedad cuyo resultado se calcula a
-mano, además de condiciones extremas. Se comprueban relaciones de conservación
-(cada espectador está en un único estado en cada transición) y se comparan los
-resultados con modelos analíticos: capacidad de los tornos, intensidad de
-tráfico, modelo fluido de la cola y paso por las salidas. Las pruebas siguen
-a cada espectador transición a transición, lo que cumple el papel de una traza,
-y cada réplica de la campaña se audita al terminar: ningún espectador se pierde
-ni se duplica y todos acaban en un único estado final. No
-se ha usado animación, porque SimPy no la ofrece; el avance de un partido se
-puede seguir en la figura~\ref{fig:evolucion}.
+\textbf{Técnicas de verificación.} Hemos usado programación modular, pruebas
+automáticas (desde funciones sueltas hasta la réplica completa), seguimiento de
+espectadores concretos, relaciones de conservación y comparación con cálculos
+teóricos. En vez de animación, nos apoyamos en la gráfica de un partido completo
+(figura~\ref{fig:evolucion}).
 
-\paragraph{Métodos de validación.} La comparación con el sistema real exigiría
-varias observaciones independientes de San Mamés (esperas, colas o tiempos de
-salida de varios partidos) para estimar con un intervalo de confianza la
-diferencia entre la media real y la del modelo. No se dispone de esos datos, así
-que este método no es aplicable y tampoco se ha podido calibrar el modelo. Los
-métodos basados en expertos (Delphi, test de Turing) tampoco se han aplicado,
-por no tener acceso a personal del estadio. La validación se apoya en lo que sí
-es posible:
+\textbf{Métodos de validación.} Lo ideal sería comparar el modelo con mediciones de
+varios partidos reales, pero no las tenemos. Tampoco hemos podido aplicar los métodos
+con expertos (Delphi o test de Turing). Por eso nos apoyamos en las fuentes
+consultadas, en los casos extremos y en el análisis de sensibilidad
+(sección~\ref{sec:sensibilidad}).
 
-\begin{itemize}
-  \item \textbf{Validez aparente.} El modelo se construyó sobre un estudio
-    reciente de los tornos de San Mamés (F2), la tasa de paso de la normativa
-    británica (F5), la referencia de evacuación de 8~minutos (F6) y la teoría de
-    colas.
-  \item \textbf{Validación de las suposiciones.} Los repartos de entrada siguen
-    las proporciones de la Parte 1 (apartado~\ref{sec:repartos}), y el análisis
-    de sensibilidad (sección~\ref{sec:sensibilidad}) mide cuánto cambian las
-    conclusiones con los parámetros más inciertos.
-  \item \textbf{Casos extremos.} El modelo se comporta como predice la teoría con
-    los tornos saturados, con capacidad sobrada y con recursos casi ilimitados
-    (tabla~\ref{tab:limites}).
-\end{itemize}
-
-En consecuencia, el modelo se considera válido para el propósito con que se
-planteó: comparar escenarios entre sí con la misma demanda. No lo es para
-predecir valores absolutos de las colas o de la salida en San Mamés.
+En consecuencia, consideramos que el modelo es válido para comparar escenarios entre
+sí, que es su propósito, pero no para predecir los valores exactos de San Mamés.

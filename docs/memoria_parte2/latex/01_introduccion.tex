@@ -1,31 +1,29 @@
 \section{Introducción}
 
-Este proyecto simula la entrada, la permanencia, la salida y las incidencias del
-público en un partido de máxima afluencia en San Mamés, para comparar distintas
-formas de gestionarlo. En la Parte 1 se analizó el sistema y se especificó el
+En este proyecto simulamos la entrada, la permanencia y la salida del público en
+un partido de máxima afluencia en San Mamés, con el objetivo de comparar distintas
+formas de gestionarlo. En la Parte 1 analizamos el sistema y especificamos el
 modelo, con ocho preguntas (P1--P8) y un plan de experimentos (X0--X7 y una
-sensibilidad S1). Esta memoria reúne todo el proyecto en cuatro bloques:
+sensibilidad S1). Esta memoria reúne todo el trabajo en cuatro bloques:
 
 \begin{itemize}
-  \item \textbf{Análisis.} La sección~\ref{sec:analisis} recoge el análisis de la
-    Parte 1, ya corregido, y la sección~\ref{sec:desviaciones} enumera los cambios
-    entre lo especificado y lo implementado.
-  \item \textbf{Implementación.} La sección~\ref{sec:modelo} describe el modelo
-    implementado; la sección~\ref{sec:ejecucion}, su diseño en Python con SimPy y
-    ejemplos de ejecución, y la sección~\ref{sec:verificacion}, las comprobaciones
-    que dan confianza en él.
-  \item \textbf{Experimentos.} La sección~\ref{sec:campana-seccion} explica los
-    indicadores y el método estadístico; la sección~\ref{sec:resultados} responde a
-    P1--P8, y la sección~\ref{sec:sensibilidad} analiza la sensibilidad.
-  \item \textbf{Conclusiones.} La sección~\ref{sec:conclusiones} responde en conjunto
-    a las preguntas iniciales y señala los límites del estudio.
+  \item \textbf{Análisis.} En la sección~\ref{sec:analisis} recogemos el análisis de
+    la Parte 1, ya corregido, y en la sección~\ref{sec:desviaciones} enumeramos los
+    cambios entre lo que especificamos y lo que finalmente hemos implementado.
+  \item \textbf{Implementación.} En la sección~\ref{sec:modelo} describimos el modelo
+    implementado, en la sección~\ref{sec:ejecucion} su diseño en Python con SimPy y
+    varios ejemplos de ejecución, y en la sección~\ref{sec:verificacion} cómo lo
+    hemos verificado y validado.
+  \item \textbf{Experimentos.} En la sección~\ref{sec:campana-seccion} explicamos los
+    indicadores y el método estadístico, en la sección~\ref{sec:resultados}
+    respondemos a P1--P8 y en la sección~\ref{sec:sensibilidad} analizamos la
+    sensibilidad.
+  \item \textbf{Conclusiones.} En la sección~\ref{sec:conclusiones} respondemos en
+    conjunto a las preguntas iniciales y señalamos los límites del estudio.
 \end{itemize}
 
-\paragraph{Cómo leer las cifras.} Cada réplica es un partido completo. Salvo que
-se indique otra cosa, las cifras son la media entre réplicas $\pm$ la
-semianchura del intervalo de confianza (IC) del 95~\% (t de Student, una
-observación por réplica), con el número de réplicas $n$. Las diferencias entre
-escenarios están \emph{emparejadas}: se calculan réplica a réplica con la misma
-semilla y $n$ es el número de parejas. Como no hay datos reales de colas ni de
-salidas, los resultados se interpretan como comparaciones entre escenarios y no
-como predicciones exactas de San Mamés, tal como advertía la Parte 1.
+\paragraph{Cómo leer las cifras.} Cada réplica es un partido completo. Los
+resultados se dan como media $\pm$ margen, donde el margen es el del intervalo de
+confianza del 95~\% (IC) y $n$ es el número de réplicas. Como no tenemos datos
+reales de colas ni de salidas, los resultados sirven para comparar escenarios entre
+sí, no para predecir lo que pasaría exactamente en San Mamés.

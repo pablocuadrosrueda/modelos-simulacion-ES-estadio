@@ -2,22 +2,21 @@
 
 \subsection{Plataforma elegida}
 
-El modelo se ha programado en Python con SimPy, como preveía la Parte 1, en lugar
-de usar Simio u otro entorno gráfico. Los motivos son tres:
+Hemos programado el modelo en Python con SimPy, como ya indicamos en la Parte 1, en
+lugar de usar Simio. SimPy sigue el modelado orientado a procesos, en el que se
+describe lo que hace cada entidad y la librería se encarga de ordenar los sucesos en el
+tiempo. Lo elegimos por dos motivos:
 
 \begin{itemize}
-  \item \textbf{Reglas propias.} El conflicto que retiene una plaza del vomitorio,
-    la avería que espera a que el torno quede libre o la alarma que interrumpe a
-    cada espectador esté donde esté se expresan directamente como procesos.
-  \item \textbf{Control del azar.} Los números aleatorios comunes exigen decidir
-    qué número recibe cada espectador (apartado~\ref{sec:nac}).
-  \item \textbf{Volumen.} La campaña son 2.965 partidos de 48.775 espectadores,
-    que se lanzan y se comprueban sin intervención. Un partido completo tarda
-    unos 4~segundos.
+  \item \textbf{Reglas propias.} Algunas reglas de nuestro modelo, como el conflicto que
+    retiene una plaza del vomitorio o la alarma que interrumpe a cada espectador esté
+    donde esté, se programan de forma muy directa.
+  \item \textbf{Muchas réplicas.} Hemos simulado 2.965 partidos de 48.775 espectadores.
+    Con Python se pueden lanzar todos seguidos, y cada partido tarda unos 4~segundos.
 \end{itemize}
 
-A cambio, SimPy no ofrece animación 2D o 3D. En su lugar, el avance de la
-simulación se muestra con la evolución de un partido (apartado~\ref{sec:partido}).
+A cambio, SimPy no tiene animación 2D o 3D. En su lugar mostramos la evolución de un
+partido en una gráfica (apartado~\ref{sec:partido}).
 
 \subsection{Del modelo al programa}\label{sec:traduccion}
 
@@ -28,10 +27,10 @@ Cada elemento del modelo tiene una traducción directa a SimPy
 \centering\small
 \caption{Cómo se traduce cada elemento del modelo a SimPy.}
 \label{tab:simpy}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
-\toprule
-Elemento del modelo & Implementación \\
-\midrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|Y|}
+\hline
+\textbf{Elemento del modelo} & \textbf{Implementación} \\
+\hline
 Reloj y lista de sucesos & Entorno de SimPy (\texttt{Environment}), en segundos y con $t=0$ al inicio del partido \\
 Espectador & Un proceso por espectador, que encadena entrada, ubicación y salida \\
 Tornos de una puerta & Recurso con prioridad (\texttt{PriorityResource}) de 3 plazas, sin expulsión \\
@@ -40,34 +39,34 @@ Tiempos de marcha y de servicio & Esperas (\texttt{timeout}) con la duración so
 Avería de torno (I3) & Proceso por torno que pide una plaza con la prioridad máxima y la retiene durante la reparación \\
 Cierre de puerta (I4) & Proceso que cierra la puerta y, al reabrir, dispara un suceso (\texttt{Event}) para quienes esperan \\
 Alarma (E7) & Proceso que interrumpe (\texttt{interrupt}) a todos los espectadores \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{table}
 
-El programa se divide en módulos, uno por fase del sistema, de modo que cada parte
+Hemos dividido el programa en módulos, uno por fase del sistema, de modo que cada parte
 se puede probar por separado (tabla~\ref{tab:modulos}).
 
 \begin{table}[H]
 \centering\small
 \caption{Organización del código (\texttt{src/sanmames}).}
 \label{tab:modulos}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}Y@{}}
-\toprule
-Módulos & Contenido \\
-\midrule
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|Y|}
+\hline
+\textbf{Módulos} & \textbf{Contenido} \\
+\hline
 \texttt{config}, \texttt{rng}, \texttt{entities} & Parámetros y su validación, generadores aleatorios y atributos del espectador \\
 \texttt{arrivals}, \texttt{entry} & Llegadas, colas y tornos, fallo de lectura y averías \\
 \texttt{stadium}, \texttt{incidents} & Vomitorios, asiento, conflictos y cierre de puerta \\
 \texttt{exit}, \texttt{emergency} & Salida ordinaria y evacuación \\
-\texttt{runner}, \texttt{experiments} & Una réplica completa; lanzamiento de experimentos con sus semillas \\
+\texttt{runner}, \texttt{experiments} & Una réplica completa y lanzamiento de experimentos con sus semillas \\
 \texttt{metrics}, \texttt{analysis}, \texttt{capacity} & Indicadores, intervalos de confianza y comprobaciones analíticas \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{table}
 
 El recorrido de un espectador se lee casi como la descripción verbal del modelo.
 Cada \texttt{yield} es un punto en el que el proceso espera y el reloj puede
-avanzar; si suena la alarma, la interrupción desvía al espectador a la evacuación:
+avanzar. Si suena la alarma, la interrupción desvía al espectador a la evacuación:
 
 \begin{Verbatim}
 def _spectator_journey(spectator, ctx):
@@ -91,8 +90,8 @@ ocurre dentro del bloque \texttt{with} se hace ocupándola.
     spectator.t_seated = s_to_min(env.now)             # libera la plaza y se sienta
 \end{Verbatim}
 
-Los escenarios no tocan el código. Cada uno es un fichero que declara solo lo que
-cambia respecto al escenario base; este es el de 2 tornos por puerta:
+Para crear un escenario no hace falta tocar el código. Cada uno es un fichero que indica
+solo lo que cambia respecto al escenario base. Este es el de 2 tornos por puerta:
 
 \begin{Verbatim}
 { "experiment": "X1", "label": "2 tornos por puerta", "question": "P2",
@@ -101,12 +100,12 @@ cambia respecto al escenario base; este es el de 2 tornos por puerta:
 
 \subsection{Ejecución de los experimentos}\label{sec:comandos}
 
-El código se entrega junto a esta memoria. Requiere Python 3.10 o posterior y se
+Entregamos el código junto a esta memoria. Requiere Python 3.10 o posterior y se
 prepara con \texttt{pip install -e ".[dev]"} desde su carpeta. Las salidas que
-siguen son de ejecuciones reales; solo se ha abreviado la ruta de los ficheros.
+siguen son de ejecuciones reales, en las que solo hemos abreviado la ruta de los ficheros.
 
-\paragraph{Escenario base.} Se simulan tres partidos de X0 y se guarda un fichero
-con una fila por réplica; debajo, algunas de sus columnas (semilla, espera media y
+\paragraph{Escenario base.} Simulamos tres partidos de X0 y se guarda un fichero con una fila por réplica. Debajo
+mostramos algunas de sus columnas (semilla, espera media y
 percentil 95 en minutos, porcentaje que espera menos de 10~minutos, cola máxima en
 una puerta y entrada tardía en porcentaje):
 
@@ -151,7 +150,7 @@ la campaña completa, de entre 30 y 247 réplicas por escenario
 (sección~\ref{sec:campana-seccion}).
 
 \paragraph{Pruebas y reproducibilidad.} Dos órdenes comprueban el programa. La
-primera ejecuta las pruebas automáticas; la segunda vuelve a simular un partido de
+primera ejecuta las pruebas automáticas y la segunda vuelve a simular un partido de
 cada uno de los 19 escenarios y exige que coincidan los 21 indicadores con los
 guardados (se muestran las últimas líneas):
 
@@ -172,15 +171,15 @@ Verificación correcta: results/verificacion.md
 
 La figura~\ref{fig:evolucion} muestra cómo avanza el primer partido simulado de X0.
 El estadio se llena cada vez más deprisa hasta el inicio y se vacía en poco más de
-8~minutos desde el final. Nunca hay más de 385 personas a la vez en las colas y los
-tornos de las 24 puertas; el máximo se da en la media hora anterior al inicio. En todos los instantes los
+8~minutos desde el final. Nunca hay más de 385 personas a la vez en las colas y los tornos
+de las 24 puertas. En todos los instantes los
 estados suman los 48.775 espectadores.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{evolucion_x0.png}
 \caption{Evolución de un partido simulado (X0, semilla 20261105). Arriba, en qué
-estado está cada espectador; abajo, detalle de los dos estados con menos personas.
+estado está cada espectador. Abajo, detalle de los dos estados con menos personas.
 Las líneas discontinuas marcan el inicio y el final del partido.}
 \label{fig:evolucion}
 \end{figure}
