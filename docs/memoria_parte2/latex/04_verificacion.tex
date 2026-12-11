@@ -1,123 +1,12 @@
-\section{Verificación, validación y diseño estadístico}\label{sec:verificacion}
+\section{Verificación y validación}\label{sec:verificacion}
 
 La Parte 1 fijó cinco criterios de verificación y validación: conservación,
 orden temporal, capacidad de los recursos, casos límite y ritmo de paso por
 torno. Como no hay datos reales de colas ni de salidas, la validación consiste en
 comprobar que el modelo reproduce la comprobación previa de capacidad de la
 Parte 1 y las distribuciones que esta fija, y que se comporta como predice la
-teoría de colas. Antes se explica cómo se obtienen los indicadores y con qué
-método estadístico se analizan.
-
-\subsection{Indicadores}\label{sec:indicadores}
-
-Los indicadores se calculan primero dentro de cada partido y después se analizan
-entre partidos. Así no se trata a los miles de espectadores de una réplica, que
-comparten colas y recursos, como si fueran observaciones independientes.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Cálculo de los indicadores dentro de una réplica.}
-\label{tab:indicadores}
-\begin{tabularx}{\textwidth}{@{}p{3.6cm}Yp{2.1cm}@{}}
-\toprule
-Indicador & Cálculo dentro de una réplica & Unidad \\
-\midrule
-Espera media y percentil 95 & Inicio del control menos llegada a la cola; media y percentil 95 de las esperas & min \\
-Espera menor de 10~min & Porcentaje de personas con espera estrictamente menor de 10~min & \% \\
-Cola máxima en una puerta & Mayor número de personas esperando a la vez en una puerta realmente usada & personas \\
-Utilización de los tornos & Tiempo de servicio acumulado entre (tornos nominales $\times$ tiempo desde la apertura hasta el último control) & \% \\
-Tiempo de acceso & Asiento menos llegada a la cola & min \\
-Entrada tardía & De quienes llegan antes de $t=0$, porcentaje que se sienta después de $t=0$ & \% \\
-Retraso por conflicto al resto del bloque & Diferencia del tiempo vomitorio--asiento entre otros espectadores expuestos y no expuestos a un conflicto en su bloque; excluye a quien lo causa & s por persona \\
-Vaciado ordinario & Última salida menos final del partido & min \\
-Máximo en una salida & Mayor número de personas a la vez en una salida, incluida la que la cruza & personas \\
-Evacuación & Último en zona segura menos alarma; porcentaje a salvo a los 8~min & min; \% \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Tres aclaraciones evitan lecturas erróneas:
-
-\begin{itemize}
-  \item La \textbf{entrada tardía} incluye control, marcha, vomitorio y posibles
-    conflictos. La Parte 1 la llamaba «entrada tardía por colas», pero su
-    definición no permite atribuir el retraso solo a la cola del torno; aquí se
-    llama simplemente entrada tardía.
-  \item La \textbf{utilización} promedia unas dos horas, desde la apertura hasta
-    el último control. En X0 es del 40,43~\%, mientras que la intensidad de
-    tráfico en la media hora punta es $\rho=0{,}93$: son ventanas y magnitudes
-    distintas, y para la carga en la punta sirve $\rho$.
-  \item El \textbf{percentil 95} publicado es la media entre réplicas de los
-    percentiles de cada partido; la cola máxima es la media de los máximos por
-    réplica. No se mezclan los espectadores de varias réplicas.
-\end{itemize}
-
-En P4 los mayores y las PMR se identifican con los mismos criterios en FIFO y
-con prioridad, de modo que X0 y X3 comparan los mismos colectivos. En P7 se
-distinguen la espera de todo el público y la del colectivo asignado a la puerta
-A-1 que llega durante el cierre. En P8 el denominador del porcentaje a salvo es
-la población que estaba dentro al sonar la alarma, aunque estuviera en tránsito;
-quienes abandonan fuera o aún no han llegado no cuentan. Los indicadores que no
-aplican a un escenario quedan sin valor y no cuentan en $n$.
-
-\subsection{Método estadístico y campaña}\label{sec:campana}
-
-\paragraph{Intervalos de confianza.} Para un indicador con valores
-$Y_1,\dots,Y_n$ por réplica se calcula la media $\bar Y$ y el intervalo
-t de Student del 95~\%:
-\[
-  \bar Y \pm h, \qquad h = t_{0{,}975;\,n-1}\,\frac{s}{\sqrt n}, \qquad
-  s^2 = \frac{1}{n-1}\sum_{r=1}^n (Y_r-\bar Y)^2 .
-\]
-La semianchura $h$ describe la incertidumbre de la media entre réplicas, no la
-dispersión entre espectadores ni un límite que todos los partidos respeten.
-
-\paragraph{Diferencias emparejadas.} Para cada semilla común se calcula
-$D_r = Y_{\text{alternativa},r} - Y_{\text{referencia},r}$ y se aplica la misma
-fórmula a los $D_r$ (intervalo t emparejado, \emph{paired-t}); $n$ es el número de parejas, que puede ser menor que el
-tamaño de una de las muestras. Restar las medias de dos muestras completas no da
-el mismo estimador. Las referencias son X0 para X1--X4 y S1, 6 acomodadores para
-X5, sin redirección para X6 y todas las salidas para X7. Una diferencia negativa
-reduce el indicador. Los IC son individuales para cada comparación; no son una
-garantía simultánea para todos los indicadores.
-
-\paragraph{Tamaño de muestra.} Se partió de 10 réplicas piloto por escenario y
-se estimó el tamaño necesario para que la semianchura de la espera media no
-superase el 5~\% de su valor:
-$n = \lceil (t\,s/h_{\text{obj}})^2\rceil$ con $h_{\text{obj}} = 0{,}05\,|\bar Y|$,
-con un mínimo de 30. Al terminar se recalculó el intervalo y se amplió la
-muestra donde hacía falta. La precisión se fijó para la espera media de entrada,
-no para cada indicador.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Réplicas definitivas por escenario y precisión alcanzada en la espera media.}
-\label{tab:replicas}
-\begin{tabular}{@{}lrr@{\hspace{2.5em}}lrr@{}}
-\toprule
-Escenario & $n$ & $h$ relativa (\%) & Escenario & $n$ & $h$ relativa (\%) \\
-\midrule
-X0 (base) & 180 & 4,34 & X6 (sin redirección) & 45 & 4,37 \\
-X1 (2 tornos) & 30 & 1,93 & X6 (con redirección) & 199 & 3,71 \\
-X1 (4 tornos) & 183 & 4,69 & X7 (todas las salidas) & 180 & 4,34 \\
-X2 (llegada anticipada) & 138 & 4,97 & X7 (una salida bloqueada) & 180 & 4,34 \\
-X3 (prioridad) & 181 & 4,32 & S1 (aforo $-$10~\%) & 247 & 4,19 \\
-X4 (salida escalonada) & 180 & 4,34 & S1 (aforo $+$10~\%) & 73 & 4,50 \\
-X5 (3 acomodadores) & 180 & 4,34 & S1 (velocidad $-$15~\%) & 180 & 4,34 \\
-X5 (6 acomodadores) & 180 & 4,34 & S1 (velocidad $+$15~\%) & 180 & 4,34 \\
-X5 (9 acomodadores) & 180 & 4,34 & S1 (servicio $-$25~\%) & 219 & 4,99 \\
- & & & S1 (servicio $+$25~\%) & 30 & 3,56 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-La campaña suma 2.965 réplicas en 19 escenarios: 13 configuraciones principales y
-6 de sensibilidad. Todas cumplen el criterio, con una semianchura relativa máxima
-del 4,9865~\%. Las 10 réplicas piloto de cada escenario forman parte del total,
-sin contarse dos veces. Los escenarios que no cambian la entrada repiten la
-espera de X0 semilla a semilla (apartado~\ref{sec:reproducibilidad}) y por eso
-comparten su tamaño y precisión. El antiguo piloto de X6 con el cierre en
-$t=+20$ es histórico y no se mezcla con la campaña.
+teoría de colas. Las cifras proceden de la campaña definitiva, cuyo diseño se
+explica en la sección~\ref{sec:campana-seccion}.
 
 \subsection{Conservación, orden temporal y capacidad}\label{sec:conservacion}
 
@@ -350,7 +239,7 @@ $\rho$ de X2 & 0,65 & 0,81 & No: error de la Parte 1 \\
 Vomitorios frente a tornos & 411 frente a 245~pers/min & 411 y 245 & Sí \\
 Repartos de entrada & 25~\%; perfil; 88/10/2~\% & $\chi^2$, $p \ge 0{,}21$ & Sí \\
 Paso por salidas & 7,7 / 5,9 / 7,1~min & 7,7 / 5,9 / 7,1~min & Sí \\
-Instante del cierre & $t=+20$~min & $t=-30$~min & No: cambio decidido \\
+Instante del cierre & $t=-20$~min & $t=-30$~min & No: cambio decidido \\
 Ritmo por torno según la fuente F2 & unos 4~s, 15~pers/min & 14,98~pers/min sin incidencias & Sí con la cifra que cita la Parte 1 \\
 \bottomrule
 \end{tabularx}
@@ -387,10 +276,10 @@ conceptual solo se valida; los otros dos se verifican y se validan.
 \multicolumn{3}{@{}l}{\textit{Modelo conceptual}}\\
 Val & ¿Contiene los elementos, sucesos y relaciones relevantes? &
 Entidades, eventos E0--E9 e I1--I4, variables y tabla de lo que queda fuera del
-modelo (Parte 1, §1.3 y §3--4); hipótesis que la Parte 1 no precisaba
+modelo (sección~\ref{sec:analisis}); hipótesis que la Parte 1 no precisaba
 (tabla~\ref{tab:hipotesis}). \\
 Val & ¿Podrá responder a las cuestiones planteadas? &
-Mapeo de experimentos frente a preguntas (Parte 1, §5.2); P1--P8 se responden en
+Experimentos y preguntas (tabla~\ref{tab:experimentos}); P1--P8 se responden en
 la sección~\ref{sec:resultados}. \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Modelo lógico}}\\
@@ -445,7 +334,8 @@ tráfico, modelo fluido de la cola y paso por las salidas. Las pruebas siguen
 a cada espectador transición a transición, lo que cumple el papel de una traza,
 y cada réplica de la campaña se audita al terminar: ningún espectador se pierde
 ni se duplica y todos acaban en un único estado final. No
-se ha usado animación, porque SimPy no la ofrece.
+se ha usado animación, porque SimPy no la ofrece; el avance de un partido se
+puede seguir en la figura~\ref{fig:evolucion}.
 
 \paragraph{Métodos de validación.} La comparación con el sistema real exigiría
 varias observaciones independientes de San Mamés (esperas, colas o tiempos de

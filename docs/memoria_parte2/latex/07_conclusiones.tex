@@ -2,34 +2,48 @@
 
 \subsection{Conclusiones}
 
-Con los parámetros ensayados, y siempre como comparación entre escenarios:
+Con los parámetros ensayados, y siempre como comparación entre escenarios, estas son
+las respuestas a las ocho preguntas iniciales:
 
 \begin{itemize}
-  \item \textbf{Entrada (P1, P2).} Los tornos son el recurso más cargado, con una
-    intensidad de tráfico de 0,93 en la punta. Tres tornos por puerta, el valor
-    actual, cumplen el objetivo de espera y dos no; el margen es sensible al
-    tiempo de servicio.
-  \item \textbf{Llegada anticipada (P3).} Reduce la espera y, sobre todo, la
-    entrada tardía, que depende más de cuándo llega el público y del recorrido
-    hasta el asiento que de la cola del torno.
-  \item \textbf{Prioridad (P4).} Beneficia a mayores y PMR con un coste pequeño y
-    repartido para el resto, sin cambiar la espera total.
-  \item \textbf{Salida escalonada (P5).} Reduce casi a la mitad la aglomeración en
-    las salidas a cambio de alargar algo más de un minuto el vaciado.
+  \item \textbf{Operativa actual (P1).} La entrada funciona bien: la espera
+    media es de unos 11,5~segundos y todo el público espera menos de 10~minutos. Los
+    tornos son el cuello de botella, porque en la punta trabajan con una intensidad
+    de tráfico de 0,93. Un 4,6~\% de quienes llegan antes del inicio se sienta tarde,
+    más por llegar con el tiempo justo que por la cola.
+  \item \textbf{Tornos por puerta (P2).} Hacen falta tres. Con dos, solo el
+    89~\% espera menos de 10~minutos y no se alcanza el 95~\% en ninguna réplica; con
+    cuatro, la espera baja a 1~segundo, pero el objetivo ya se cumplía. El margen es
+    sensible al tiempo de servicio.
+  \item \textbf{Llegada anticipada (P3).} Si un 30~\% de quienes llegan en la última
+    media hora se adelanta, la espera baja a 3~segundos y la entrada tardía al 2,6~\%.
+    Como reduce más la entrada tardía que poner un cuarto torno, es la medida
+    preferible para ese fin.
+  \item \textbf{Prioridad (P4).} Mayores y PMR ganan unos 11~segundos y el resto pierde
+    1,5, sin cambiar la espera total. El coste es asumible, aunque con colas tan
+    cortas el beneficio también es pequeño.
+  \item \textbf{Salida escalonada (P5).} Reduce casi a la mitad el máximo de personas en
+    una salida (de 1.460 a 746) y alarga el vaciado 1,2~minutos. Conviene si lo que
+    preocupa es la aglomeración.
   \item \textbf{Acomodadores (P6).} Son decisivos cuando se duplica la probabilidad
-    de conflicto: con 3 por macrozona el sistema se satura y con 9 la duración de
-    un conflicto se acerca a la de su resolución.
-  \item \textbf{Cierre de puerta (P7).} La redirección a la puerta con menos cola
-    absorbe casi todo el efecto de un cierre en la punta, en condiciones
-    favorables a la redirección.
-  \item \textbf{Evacuación (P8).} Con todas las salidas la capacidad basta, pero no
-    siempre se evacúa a tiempo a las personas con movilidad reducida; con una
-    salida bloqueada no se cumple la referencia de 8~minutos. El promedio de
-    vaciado, por sí solo, no responde a la pregunta.
+    de conflicto: con 3 por macrozona cada conflicto dura de media 45~minutos, con 6,
+    14, y con 9, menos de 7. De los niveles probados, 9 es el único en que casi
+    desaparece la cola de conflictos.
+  \item \textbf{Cierre de puerta (P7).} La redirección absorbe casi todo el efecto:
+    los afectados esperan de media 0,5~minutos en lugar de 9,6. Es posible porque las
+    demás puertas tienen margen.
+  \item \textbf{Evacuación (P8).} Con todas las salidas el estadio se vacía de media en
+    7,5~minutos y 163 de los 180 partidos cumplen los 8~minutos; los que fallan lo
+    hacen por la marcha de las personas con movilidad reducida, no por la capacidad.
+    Con una salida bloqueada la media sube a 8,4 y no cumple ninguno.
 \end{itemize}
 
-Estas conclusiones deben acompañarse de los IC, los tamaños por escenario y los
-límites siguientes.
+En conjunto, el estadio aguanta un partido de máxima afluencia con tres tornos por
+puerta, pero sin mucho margen. Las mejoras más eficaces no exigen más tornos, sino
+repartir la demanda: adelantar llegadas, redirigir ante un cierre y escalonar la
+salida. El punto débil es la evacuación con una salida bloqueada y la atención a las
+personas con movilidad reducida. Los intervalos de confianza de estas cifras están
+en la sección~\ref{sec:resultados}.
 
 \subsection{Límites}
 

@@ -1,49 +1,55 @@
-\section{Desviaciones respecto a la Parte 1}\label{sec:desviaciones}
+\clearpage
+\section{Cambios entre la especificación y la implementación}\label{sec:desviaciones}
 
-Esta sección reúne todo lo que difiere de la Parte 1. Se distinguen tres tipos:
-correcciones de errores del texto de la Parte 1, cambios de diseño decididos por
-el grupo e hipótesis que la Parte 1 no precisaba. Ninguna cambia la lógica del
-modelo salvo las indicadas como cambios de diseño.
+La lógica del modelo es la que se especificó en la Parte 1. Estos son los cambios
+que ha habido al implementarlo y experimentar con él, numerados y con su motivo:
+cambios de diseño decididos por el grupo, precisiones de algo que ya estaba
+previsto y correcciones de errores del documento anterior.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
-\caption{Correcciones y cambios de diseño respecto a la Parte 1.}
+\caption{Cambios respecto a la Parte 1.}
 \label{tab:desviaciones}
-\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{2.4cm}p{2.4cm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}Y@{}}
 \toprule
-Aspecto & Parte 1 & Parte 2 & Motivo \\
+ & Aspecto & Parte 1 & Implementación & Motivo \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Correcciones del texto de la Parte 1}}\\
-Intensidad de tráfico ρ del perfil anticipado (X2) & 0,65 & 0,81 &
+\multicolumn{5}{@{}l}{\textit{Cambios de diseño}}\\
+1 & Instante del cierre de puerta (X6) & $t=-20$~min & $t=-30$~min &
+Es el comienzo de la punta y el instante en que más se nota. En un estudio previo
+con 5 réplicas y seis instantes, no redirigir aumentaba la espera media de los
+asignados a la puerta 292~$\pm$~24~s con el cierre en $-30$ y 194~$\pm$~6~s en $-20$.
+Además, aún no hay cola formada al cerrar. La puerta y la duración no cambian. \\
+2 & Acomodadores en X5 & 3 y 6 & 3, 6 y 9 &
+Con 3 la cola de conflictos se satura y con 6 aún hay cola. Se añade un nivel en
+lugar de ajustar los parámetros. Las configuraciones pasan de 12 a 13. \\
+3 & Número de réplicas & unas 30 por escenario & de 30 a 247 &
+Con el criterio de la propia Parte 1 (semianchura $\le$~5~\% de la espera media), el
+piloto estimó tamaños muy distintos (apartado~\ref{sec:campana}). \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Precisiones}}\\
+4 & Alarma & interrumpe a los sentados & interrumpe a todos &
+También hay público de camino al asiento o en un conflicto, que debe evacuar. \\
+5 & Números aleatorios comunes & un generador por fuente & además, cada espectador
+tiene sus valores fijados al empezar &
+Con las mismas semillas pero distinto orden de atención, cada espectador recibiría
+valores distintos en cada escenario (apartado~\ref{sec:nac}). \\
+6 & Entrada tardía & «por colas» & sin ese añadido &
+Su definición incluye también el recorrido y los conflictos, no solo la cola. \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Correcciones de la Parte 1}}\\
+7 & Intensidad de tráfico ρ de X2 & 0,65 & 0,81 &
 La franja más cargada del perfil anticipado es la de $-45$ a $-30$~min
-(24,4~\%, 793~pers/min), no la de $-30$ a $-15$. Con ella, $\rho = 793/978 \approx 0{,}81$.
-No cambian el modelo ni los parámetros; los datos lo confirman
-(apartado~\ref{sec:rho}). \\
-Caso de 2 tornos por puerta & «la cola crece sin parar» & crece durante la punta &
-La cola crece sin cota solo mientras dura la punta con $\rho>1$ (de $-30$ a 0~min);
-después se vacía y todos entran. \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Cambios de diseño decididos por el grupo}}\\
-Instante del cierre de puerta (X6) & $t=+20$~min & $t=-30$~min &
-P7 pregunta por un cierre «en hora punta», pero en $t=+20$ llega solo el 2~\%
-del público. En un estudio previo con 5 réplicas y seis instantes, la diferencia
-sin\,$-$\,con redirección en la espera media de los asignados a la puerta cerrada
-era de 4~$\pm$~1~s a $+20$ y de 292~$\pm$~24~s a $-30$, la mayor de las
-probadas. Se mantienen la puerta (A-1) y la duración (10~min). \\
-Acomodadores en X5 & 3 y 6 & 3, 6 y 9 &
-Con 3 la cola de conflictos se satura. Se conservan la probabilidad del 1~\% y la
-resolución Triangular(1,~3,~10)~min, y se añade un nivel de 9 para estudiar la
-acumulación en lugar de ajustar los parámetros. \\
-Número de réplicas & unas 30 por escenario & 30 a 247 &
-Con el criterio de la propia Parte 1 (IC del 95~\% con semianchura $\le$~5~\% de la
-espera media), el piloto estimó tamaños muy distintos. Se usan al menos 30 y el
-tamaño necesario de cada escenario, comprobando la precisión al terminar
-(apartado~\ref{sec:campana}). \\
+(793~pers/min), no la de $-30$ a $-15$: $\rho = 793/978 \approx 0{,}81$. Los datos lo
+confirman (apartado~\ref{sec:rho}). \\
+8 & Caso de 2 tornos & «la cola crece sin parar» & crece durante la punta &
+Solo crece mientras $\rho>1$, de $-30$ a 0~min; después se vacía y todos entran. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 % Sin barrera de flotantes: el texto sigue en la página mientras la tabla 1 flota.
 \oldsubsection{Hipótesis adoptadas}
 
@@ -59,7 +65,7 @@ uno se ha elegido la lectura más sencilla y fiel al enunciado.
 \toprule
 Aspecto & Hipótesis adoptada \\
 \midrule
-Cola formada al cerrar una puerta & Ver el párrafo siguiente. \\
+Cola formada al cerrar una puerta & Solo se impide entrar a quien llega durante el cierre (se razona en el texto). \\
 Reloj de las averías & El tiempo entre fallos cuenta solo en funcionamiento;
 240~min es el tiempo medio de buen funcionamiento. \\
 Recuento de averías & Se cuentan todas las averías registradas en la réplica,
